@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your Name — Computational Design</title>
+<title>Oluwatobiloba Ajegbemika — Portfolio</title>
+<meta name="description" content="Building Technology · Urban Planning &amp; Design. 3D models, CAD, and parametric definitions.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<nav>
-  <div class="brand">Oluwatobiloba Ayomide Ajegbemika</div>
+<nav aria-label="Primary">
+  <div class="brand">Oluwatobiloba Ajegbemika</div>
   <div class="links">
-    <a href="#work">Work</a>
+    <a href="#models">3D Models</a>
+    <a href="#computational">Computational Methods</a>
     <a href="resume.pdf">Résumé</a>
     <a href="https://github.com/Oluwatob1loba">GitHub</a>
   </div>
@@ -19,54 +21,83 @@
 
 <div class="wrap">
   <div class="hero">
-    <h1>Architectural · Urban · Computational Design</h1>
-    <p>A running log of models, scripts, and parametric tools —
-       from full building studies to wall-generating definitions.
-       Documented as I build.</p>
+    <h1>Building Technology · Urban Planning &amp; Design</h1>
+    <p>Rhino models, CAD drawings, and Grasshopper definitions. A working
+       portfolio, updated as work is added.</p>
   </div>
 
-  <div class="section-label" id="work">Projects</div>
+  <div class="section-head" id="models">
+    <div class="section-label">3D Models · CAD</div>
+    <p>Building studies and drawing sets produced in Rhino. Views composited
+       with AI-assisted entourage.</p>
+  </div>
+  <div class="grid single">
+
+    <a class="card" href="models/villa-savoye.html">
+      <div class="thumb">
+        <img src="models/villa-savoye/gallery/Villa_Savoye_ExtArch_rend_landscape.jpeg"
+             alt="Landscaped exterior view of the Villa Savoye model"
+             loading="lazy">
+      </div>
+      <div class="body">
+        <div class="kicker">3D Model · Rhino</div>
+        <h3>Villa Savoye — Structural Study</h3>
+        <p>Full 3D structural model of Le Corbusier's Villa Savoye (Poissy, 1929):
+           pilotis, free façade, ribbon windows, roof terrace. Modelled in Rhino
+           and used as the basis for drawing and diagram extraction.</p>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="section-head" id="computational">
+    <div class="section-label">Computational Methods</div>
+    <p>Grasshopper definitions. Each entry states what the definition does, the
+       logic behind it, and a slider demonstration. Definition files are
+       downloadable from the <a href="https://github.com/Oluwatob1loba/Portfolio/tree/main/definitions">definitions folder</a>.</p>
+  </div>
   <div class="grid">
 
-    <a class="card" href="villa-savoye.html">
+    <a class="card" href="computational/pilotis-grid.html">
       <div class="thumb">
-        <img
-          src="villa-savoye/gallery/Villa_Savoye_ExtArch_rend_landscape.jpeg"
-          alt="Landscaped exterior view of the Villa Savoye model"
-          loading="lazy">
+        <img src="assets/computational/pilotis-grid/020-pilotis-def.png"
+             alt="Fifty-six circular pilotis profiles extruded from the Villa Savoye footprint"
+             loading="lazy">
       </div>
-
       <div class="body">
-        <span class="status done">Complete</span>
-        <h3>Villa Savoye — Structural Study</h3>
-        <p>Rhino model of Le Corbusier’s Villa Savoye, exploring its modernist forms, pilotis, ribbon windows, and roof terrace. Includes a Grasshopper study investigating parametric grid generation and geometric filtering for pilotis placement.</p>
+        <div class="kicker">Computational Method · Grasshopper</div>
+        <h3>Pilotis Grid</h3>
+        <p>Generates a pilotis grid from a referenced footprint and culls points
+           that fall outside it. X and Y bay spacing are slider-driven.</p>
       </div>
     </a>
 
-    <a class="card" href="wall-thickness-generator.html">
-      <div class="thumb">[ boundary difference diagram ]</div>
+    <a class="card" href="computational/wall-thickness-generator.html">
+      <div class="thumb"><div class="ph">canvas capture pending</div></div>
       <div class="body">
+        <div class="kicker">Computational Method · Grasshopper</div>
         <span class="status wip">In progress</span>
         <h3>Rectangle Wall-Thickness Generator</h3>
-        <p>Parametric rectangle with slider-driven offset. Outputs the boundary
-           difference as a range of wall thickness options.</p>
+        <p>Rectangle with a slider-driven offset; the boundary difference is
+           output as a continuous range of wall thicknesses.</p>
       </div>
     </a>
 
-    <a class="card" href="partition-wall-component.html">
-      <div class="thumb">[ partition wall preview ]</div>
+    <a class="card" href="computational/partition-wall-component.html">
+      <div class="thumb"><div class="ph">canvas capture pending</div></div>
       <div class="body">
+        <div class="kicker">Computational Method · Grasshopper</div>
         <span class="status wip">In progress</span>
         <h3>Partition Wall Component</h3>
-        <p>Adjustable interior wall rectangle — parametric control over length
-           and thickness.</p>
+        <p>Reusable interior partition wall with parametric length and thickness,
+           for dropping into a plan and adjusting in place.</p>
       </div>
     </a>
 
   </div>
 </div>
 
-<footer>Built with GitHub Pages · Models from tutorials &amp; study</footer>
+<footer>Oluwatobiloba Ayomide Ajegbemika · Built with GitHub Pages</footer>
 
 </body>
 </html>

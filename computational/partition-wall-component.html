@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partition Wall Component — Portfolio</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<nav aria-label="Primary">
+  <div class="brand"><a href="../index.html" style="color:inherit;">Oluwatobiloba Ajegbemika</a></div>
+  <div class="links">
+    <a href="../index.html#computational">All work</a>
+    <a href="https://github.com/Oluwatob1loba">GitHub</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<article>
+  <a class="back" href="../index.html#computational">← Back</a>
+  <h1>Partition Wall Component</h1>
+  <div class="kicker">Computational Method · Grasshopper</div>
+  <span class="status wip">In progress</span>
+  <span class="tag">Grasshopper / components</span><span class="tag">Interior subdivision</span>
+
+  <h2>What it does</h2>
+  <p>A reusable rectangle component for interior partition walls. Parametric control over length and thickness lets walls be dropped into a plan and adjusted in place. Pairs with the wall-thickness generator for full plan assemblies.</p>
+
+  <h2>Logic</h2>
+  <ul>
+    <li><strong>Length</strong> — wall run, driven by slider or curve input</li>
+    <li><strong>Thickness</strong> — section depth, slider-driven</li>
+  </ul>
+
+  <h2>Limitation</h2>
+  <p>No opening logic for doors or windows yet.</p>
+
+  <h2>Slider demonstration</h2>
+  <video controls preload="metadata" width="100%"
+         poster="../assets/computational/pilotis-grid/009-pilotis-grid-pre-pointcull.png">
+    <source src="../assets/computational/partition-wall-component/partition-wall-slider.mp4" type="video/mp4">
+    Your browser does not support video.
+  </video>
+  <p class="cap">Slider capture pending.</p>
+
+  <h2>Download</h2>
+  <p><a href="../definitions/partition-wall-component/partition-wall-component.gh" download>partition-wall-component.gh</a>
+     &nbsp;·&nbsp;
+     <a href="https://github.com/Oluwatob1loba/Portfolio/tree/main/definitions/partition-wall-component" target="_blank" rel="noopener noreferrer">View definition folder and notes</a></p>
+
+  <h2>Output</h2>
+  <div class="villa-gallery">
+    <figure><div class="ph">canvas capture pending</div><figcaption>Component in use inside the wall-thickness generator output.</figcaption></figure>
+  </div>
+
+  <h2>Next steps</h2>
+  <ul>
+    <li>Add door/window opening logic</li>
+    <li>Collision check against the outer wall boundary</li>
+  </ul>
+
+</article>
+</div>
+
+<footer>Oluwatobiloba Ayomide Ajegbemika · Built with GitHub Pages</footer>
+
+</body>
+</html>
