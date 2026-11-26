@@ -141,3 +141,28 @@ video{display:block; width:100%; border:1px solid var(--line); border-radius:8px
   border:1px solid var(--line); border-radius:8px; background:#eceae4;
   font-size:.78rem; color:var(--muted); text-align:center; padding:0 12px;
 }
+
+/* --- v2 layout additions --- */
+/* Existing figcaption, video, .cap, .kicker, .section-head and .grid.single
+   rules are kept as-is; see HANDOVER.md. */
+.hero-fig{margin:24px 0;}
+.row-2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0;}
+.row-3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 0;}
+.row-2 figure,.row-3 figure,.hero-fig{margin:0;}
+.row-3 figcaption{font-size:.78rem;}
+.grid.lead{grid-template-columns:1fr; padding-bottom:20px;}
+.card.lead .thumb{height:380px; padding:0;}
+.card.lead .thumb img{object-fit:cover;}
+.strip{display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 0;}
+.strip a{font-size:.85rem; padding:6px 12px; border:1px solid var(--line); border-radius:999px; background:var(--card);}
+.entry{padding:8px 0 28px; border-bottom:1px solid var(--line); margin-bottom:28px;}
+.entry:last-of-type{border-bottom:0;}
+.entry video,.entry .hero-fig img{width:100%;}
+.def-img{margin-top:16px;}
+.def-img img{max-width:100%;}
+.group{font-size:.75rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:44px 0 12px;}
+.ph{display:flex; align-items:center; justify-content:center; min-height:160px; background:#eceae4; border:1px dashed var(--line); border-radius:8px; font-size:.78rem; color:var(--muted); text-align:center; padding:12px;}
+@media (max-width:640px){
+  .row-2,.row-3{grid-template-columns:1fr;}
+  .card.lead .thumb{height:220px;}
+}
