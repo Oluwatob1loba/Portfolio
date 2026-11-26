@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computational Methods — Portfolio</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav aria-label="Primary">
+  <div class="brand"><a href="index.html" style="color:inherit;">Oluwatobiloba Ajegbemika</a></div>
+  <div class="links">
+    <a href="index.html#models">3D Models</a>
+    <a href="#computational">Computational Methods</a>
+    <a href="resume.pdf">Résumé</a>
+    <a href="https://github.com/Oluwatob1loba">GitHub</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<article id="computational">
+  <h1>Computational Methods</h1>
+  <p>A library of Grasshopper definitions, grouped by project.</p>
+
+  <div class="group">Villa Savoye</div>
+
+  <section class="entry" id="villa-savoye-window-railings">
+    <h2>Window Railings</h2>
+    <div class="kicker">Villa Savoye · Grasshopper</div>
+
+    <video controls preload="metadata"
+           poster="assets/computational/villa-savoye-window-railings/villa-savoye-window-railings-poster.jpg">
+      <source src="assets/computational/villa-savoye-window-railings/villa-savoye-window-railings-action.mp4" type="video/mp4">
+      Your browser does not support video.
+    </video>
+    <p class="cap">Definition running.</p>
+
+    <div class="def-img">
+      <figure>
+        <img src="definitions/villa-savoye-window-railings/villa-savoye-window-railings-def.png"
+             alt="Window railings Grasshopper definition" loading="lazy">
+        <figcaption>Definition.</figcaption>
+      </figure>
+    </div>
+
+    <p>Grasshopper definition for the window railings of the Villa Savoye.</p>
+    <!-- OWNER: add 2-4 lines on the logic chain -->
+
+    <p><a href="definitions/villa-savoye-window-railings/villa-savoye-window-railings.gh" download>villa-savoye-window-railings.gh</a>
+       &nbsp;·&nbsp;
+       <a href="https://github.com/Oluwatob1loba/Portfolio/tree/main/definitions/villa-savoye-window-railings" target="_blank" rel="noopener noreferrer">Definition folder and notes</a></p>
+  </section>
+
+  <section class="entry" id="villa-savoye-garage-door-panels">
+    <h2>Garage Door Panels</h2>
+    <div class="kicker">Villa Savoye · Grasshopper</div>
+
+    <div class="row-3">
+      <figure>
+        <img src="assets/computational/villa-savoye-garage-door-panels/action-1.png"
+             alt="Garage door panel definition in use, first view" loading="lazy">
+        <figcaption>Definition in use.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/computational/villa-savoye-garage-door-panels/action-2.png"
+             alt="Garage door panel definition in use, second view" loading="lazy">
+        <figcaption>Definition in use.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/computational/villa-savoye-garage-door-panels/action-3.png"
+             alt="Garage door panel definition in use, third view" loading="lazy">
+        <figcaption>Definition in use.</figcaption>
+      </figure>
+    </div>
+
+    <div class="row-2">
+      <figure>
+        <img src="assets/computational/villa-savoye-garage-door-panels/output.png"
+             alt="Output of the garage door panel definition" loading="lazy">
+        <figcaption>Output.</figcaption>
+      </figure>
+      <figure>
+        <img src="definitions/villa-savoye-garage-door-panels/villa-savoye-garage-door-panels-def.png"
+             alt="Garage door panels Grasshopper definition" loading="lazy">
+        <figcaption>Definition.</figcaption>
+      </figure>
+    </div>
+
+    <p>Grasshopper definition for the garage door panels of the Villa Savoye.</p>
+    <!-- OWNER: add 2-4 lines on the logic chain -->
+
+    <p><a href="definitions/villa-savoye-garage-door-panels/villa-savoye-garage-door-panels.gh" download>villa-savoye-garage-door-panels.gh</a>
+       &nbsp;·&nbsp;
+       <a href="https://github.com/Oluwatob1loba/Portfolio/tree/main/definitions/villa-savoye-garage-door-panels" target="_blank" rel="noopener noreferrer">Definition folder and notes</a></p>
+  </section>
+
+  <section class="entry" id="pilotis-grid">
+    <h2>Pilotis Grid</h2>
+    <div class="kicker">Villa Savoye · Grasshopper</div>
+
+    <video controls preload="metadata"
+           poster="assets/computational/pilotis-grid/pilotis-grid-poster.jpg">
+      <source src="assets/computational/pilotis-grid/pilotis-grid-slider.mp4" type="video/mp4">
+      Your browser does not support video.
+    </video>
+    <p class="cap">Definition running.</p>
+
+    <div class="def-img">
+      <figure>
+        <img src="definitions/pilotis-grid/pilotis-grid-def.png"
+             alt="Pilotis grid Grasshopper definition" loading="lazy">
+        <figcaption>Definition.</figcaption>
+      </figure>
+    </div>
+
+    <h3>What it does</h3>
+    <p>Generates candidate pilotis positions across a referenced rectangular
+       footprint and removes every point that falls outside that footprint. Both
+       bay spacings are slider inputs, so the density of the grid is adjustable
+       in real time. Built as an extension of the Villa Savoye model.</p>
+
+    <h3>Logic</h3>
+    <ul>
+      <li>Rectangle referenced from the footprint as the boundary condition</li>
+      <li>Two sliders, X and Y bay spacing, drive a point grid across the extents</li>
+      <li>A point-in-curve test separates inside points from outside points</li>
+      <li>Only inside points are passed forward; circles are drawn and extruded from them</li>
+    </ul>
+    <p><strong>Result at 300 cm on both axes:</strong> 72 candidate points, 56
+       retained after culling.</p>
+
+    <h3>Limitation</h3>
+    <p>The definition assumes an axis-aligned rectangular footprint and does not
+       evaluate structural adequacy. Column diameter and height are independent
+       parameters, not derived.</p>
+
+    <p><a href="definitions/pilotis-grid/pilotis-grid.gh" download>pilotis-grid.gh</a>
+       &nbsp;·&nbsp;
+       <a href="https://github.com/Oluwatob1loba/Portfolio/tree/main/definitions/pilotis-grid" target="_blank" rel="noopener noreferrer">Definition folder and notes</a></p>
+  </section>
+
+  <div class="group">Townhouse</div>
+
+  <section class="entry" id="townhouse-voronoi-privacy-screen">
+    <h2>Privacy Screen</h2>
+    <div class="kicker">Townhouse · Grasshopper</div>
+
+    <figure class="hero-fig">
+      <img src="assets/computational/townhouse-voronoi-privacy-screen/action.png"
+           alt="Townhouse privacy screen definition in use in Rhino" loading="lazy">
+      <figcaption>Definition in use.</figcaption>
+    </figure>
+
+    <div class="def-img">
+      <figure>
+        <img src="definitions/townhouse-voronoi-privacy-screen/townhouse-voronoi-privacy-screen-def.png"
+             alt="Townhouse privacy screen Grasshopper definition" loading="lazy">
+        <figcaption>Definition.</figcaption>
+      </figure>
+    </div>
+
+    <p>Grasshopper definition for the privacy screen of the Townhouse.</p>
+    <!-- OWNER: add 2-4 lines on the logic chain -->
+
+    <p><a href="definitions/townhouse-voronoi-privacy-screen/townhouse-voronoi-privacy-screen.gh" download>townhouse-voronoi-privacy-screen.gh</a>
+       &nbsp;·&nbsp;
+       <a href="https://github.com/Oluwatob1loba/Portfolio/tree/main/definitions/townhouse-voronoi-privacy-screen" target="_blank" rel="noopener noreferrer">Definition folder and notes</a></p>
+  </section>
+</article>
+</div>
+
+<footer>Oluwatobiloba Ayomide Ajegbemika · Built with GitHub Pages</footer>
+
+</body>
+</html>
