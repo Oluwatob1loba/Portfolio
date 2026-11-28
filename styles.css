@@ -171,3 +171,16 @@ video{display:block; width:100%; border:1px solid var(--line); border-radius:8px
   font-size:1.5rem; font-weight:700; text-transform:none;
   letter-spacing:0; color:var(--ink); margin:0 0 8px;
 }
+
+/* --- aspect-ratio row boxes: every image in a row shares one box --- */
+.row-2 img, .row-3 img{
+  display:block;
+  width:100%;
+  aspect-ratio:var(--ar, 16 / 10);
+  object-fit:cover;
+  object-position:center;
+}
+.row-2 img.fit-contain, .row-3 img.fit-contain{
+  object-fit:contain;
+  background:#eceae4;
+}

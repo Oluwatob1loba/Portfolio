@@ -21,7 +21,7 @@
 <div class="wrap">
 <article id="computational">
   <h1>Computational Methods</h1>
-  <p>A library of Grasshopper definitions, grouped by project.</p>
+  <p>A library of Grasshopper definitions, grouped by project. Each entry gives the logic in a few sentences; the README in the definition folder walks through it step by step.</p>
 
   <div class="group">Villa Savoye</div>
 
@@ -44,8 +44,7 @@
       </figure>
     </div>
 
-    <p>Grasshopper definition for the window railings of the Villa Savoye.</p>
-    <!-- OWNER: add 2-4 lines on the logic chain -->
+    <p>Takes a curve from the Villa Savoye model, offsets it by a set distance and places points along the offset at a fixed spacing. A vertical pipe is drawn up from each point to the railing height. Offset, spacing, height and bar radius are sliders (10, 20, 270 and 3 cm in the saved file), so the same definition can be re-fitted to another curve without redrawing.</p>
 
     <p><a href="definitions/villa-savoye-window-railings/villa-savoye-window-railings.gh" download>villa-savoye-window-railings.gh</a>
        &nbsp;·&nbsp;
@@ -56,14 +55,14 @@
     <h2>Garage Door Panels</h2>
     <div class="kicker">Villa Savoye · Grasshopper</div>
 
-    <div class="row-3">
+    <div class="row-3" style="--ar: 1457 / 792">
       <figure>
         <img src="assets/computational/villa-savoye-garage-door-panels/action-1.png"
              alt="Garage door panel definition in use, first view" loading="lazy">
         <figcaption>Definition in use.</figcaption>
       </figure>
       <figure>
-        <img src="assets/computational/villa-savoye-garage-door-panels/action-2.png"
+        <img class="fit-contain" src="assets/computational/villa-savoye-garage-door-panels/action-2.png"
              alt="Garage door panel definition in use, second view" loading="lazy">
         <figcaption>Definition in use.</figcaption>
       </figure>
@@ -74,21 +73,20 @@
       </figure>
     </div>
 
-    <div class="row-2">
+    <div class="row-2" style="--ar: 1457 / 786">
       <figure>
         <img src="assets/computational/villa-savoye-garage-door-panels/output.png"
              alt="Output of the garage door panel definition" loading="lazy">
         <figcaption>Output.</figcaption>
       </figure>
       <figure>
-        <img src="definitions/villa-savoye-garage-door-panels/villa-savoye-garage-door-panels-def.png"
+        <img class="fit-contain" src="definitions/villa-savoye-garage-door-panels/villa-savoye-garage-door-panels-def.png"
              alt="Garage door panels Grasshopper definition" loading="lazy">
         <figcaption>Definition.</figcaption>
       </figure>
     </div>
 
-    <p>Grasshopper definition for the garage door panels of the Villa Savoye.</p>
-    <!-- OWNER: add 2-4 lines on the logic chain -->
+    <p>Divides a curve from the Villa Savoye model at a fixed panel width, joins the division points into a polyline and explodes it into one straight segment per panel. Each segment is then scaled non-uniformly about itself, so neighbouring panels pull apart and leave a joint between them. Panel width and the two scale factors are sliders, and the 3D panels are built in Rhino from the baked segments.</p>
 
     <p><a href="definitions/villa-savoye-garage-door-panels/villa-savoye-garage-door-panels.gh" download>villa-savoye-garage-door-panels.gh</a>
        &nbsp;·&nbsp;
@@ -114,26 +112,9 @@
       </figure>
     </div>
 
-    <h3>What it does</h3>
-    <p>Generates candidate pilotis positions across a referenced rectangular
-       footprint and removes every point that falls outside that footprint. Both
-       bay spacings are slider inputs, so the density of the grid is adjustable
-       in real time. Built as an extension of the Villa Savoye model.</p>
+    <p>Takes the rectangle of the Villa Savoye footprint, reads its extents and lays out a grid of points at the bay spacing set by two sliders, X and Y. Points that fall outside the rectangle are removed, which at 300 cm bays leaves 56 of 72 candidates, and the remaining points become round columns (radius 21 cm, height 520 cm, both sliders).</p>
 
-    <h3>Logic</h3>
-    <ul>
-      <li>Rectangle referenced from the footprint as the boundary condition</li>
-      <li>Two sliders, X and Y bay spacing, drive a point grid across the extents</li>
-      <li>A point-in-curve test separates inside points from outside points</li>
-      <li>Only inside points are passed forward; circles are drawn and extruded from them</li>
-    </ul>
-    <p><strong>Result at 300 cm on both axes:</strong> 72 candidate points, 56
-       retained after culling.</p>
-
-    <h3>Limitation</h3>
-    <p>The definition assumes an axis-aligned rectangular footprint and does not
-       evaluate structural adequacy. Column diameter and height are independent
-       parameters, not derived.</p>
+    <p>The grid is axis-aligned and anchored at the west and south edges. It checks geometry only, not structural capacity.</p>
 
     <p><a href="definitions/pilotis-grid/pilotis-grid.gh" download>pilotis-grid.gh</a>
        &nbsp;·&nbsp;
@@ -160,8 +141,7 @@
       </figure>
     </div>
 
-    <p>Grasshopper definition for the privacy screen of the Townhouse.</p>
-    <!-- OWNER: add 2-4 lines on the logic chain -->
+    <p>Scatters random points inside a rectangle, builds a Voronoi diagram from them and shrinks each cell about its own centre. The outline of each cell and its shrunk copy are merged into planar surfaces, so the band between them is solid and the shrunk cell is the opening, and the result is extruded for thickness. Point count (124), random seed (16), shrink factor (0.81) and thickness (90 mm) are sliders; changing the seed gives a new perforation pattern from the same rectangle.</p>
 
     <p><a href="definitions/townhouse-voronoi-privacy-screen/townhouse-voronoi-privacy-screen.gh" download>townhouse-voronoi-privacy-screen.gh</a>
        &nbsp;·&nbsp;
