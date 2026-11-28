@@ -2,31 +2,28 @@
 
 Grasshopper definition: generates candidate pilotis positions from a referenced
 rectangular footprint, culls points outside it, and extrudes the retained
-points. File: `pilotis-grid.gh`. Logic chain: `notes.md`.
+points into round columns. File: `pilotis-grid.gh`. Logic chain: below.
 
-Requires Rhino 7+ and Grasshopper. Axis-aligned rectangular footprint only; no
+Built in Rhino 8 (Grasshopper 1.0). Axis-aligned rectangular footprint only; no
 structural check.
 
 ![Definition](pilotis-grid-def.png)
 
+**Start here.** Grasshopper is the visual-programming add-on that runs inside Rhino. You build a definition by placing boxes called components on a canvas and joining them with wires, so data flows from left to right. Double-click empty canvas and type a component's name to add it. Number sliders hold the values you want to change, and a Panel wired to any output shows what that output contains. This README names every component, says what goes in and comes out, and gives values to check against, so you can rebuild the definition from an empty canvas.
+
 ## Logic chain
-
-# Villa Savoye: Parametric Pilotis Grid
-
-## Logic Chain Report
 
 | Item | Detail |
 | --- | --- |
-| **Definition file** | `VillaSavoye_Pilotis_Grid.gh` |
+| **Definition file** | `pilotis-grid.gh` |
 | **Software** | Rhinoceros 8 (Grasshopper 1.0) |
 | **Units** | centimeters |
 | **Footprint** | 1920.41 × 2150.39 cm (referenced rectangle curve) |
-| **Status** | Phase 1 done: grid generation and culling verified |
-| **Next** | Column bodies (separate definition), then façade-offset and tributary-area metrics. Possible later extension: a choice between edge-anchored and centred grids |
+| **Status** | Grid generation, culling and column bodies done |
 
-**Scope in one sentence.** This is a generator for rectangular, axis-aligned pilotis grids, anchored at the west and south edges of the footprint. It doesn't handle rotated or irregular footprints yet, and it says nothing about structural adequacy.
+**Scope in one sentence.** This is a generator for rectangular, axis-aligned pilotis grids, anchored at the west and south edges of the footprint. It doesn't handle rotated or irregular footprints, and it says nothing about structural adequacy.
 
-**To reproduce.** Open `VillaSavoye_Pilotis_Grid.gh`, reference the 1920.41 × 2150.39 cm footprint rectangle in the `Crv` parameter, set both Bay Spacing sliders (X and Y) to 300, and leave the two constants at 2. You should get 72 candidate points and 56 surviving columns. Appendix B lists the checkpoint values along the way.
+**To reproduce.** Open `pilotis-grid.gh`, reference the 1920.41 × 2150.39 cm footprint rectangle in the `Crv` parameter, set both Bay Spacing sliders (X and Y) to 300, and leave the two constants at 2. Right-click the `Crv` parameter, choose Set one Curve, then click the rectangle in Rhino. You should get 72 candidate points and 56 surviving columns. Appendix B lists the checkpoint values along the way.
 
 ---
 
@@ -34,7 +31,7 @@ structural check.
 
 You give it one closed rectangle, the Villa Savoye footprint, and it hands back a column grid. Two sliders, Bay Spacing X and Bay Spacing Y, set the bay size on each axis. Any column that lands outside the footprint gets thrown away. In total the definition proposes 72 candidate points and keeps 56.
 
-That's the whole trick. Getting there took thirteen components and seven bugs, and the rest of this report walks through both.
+That's the whole trick. The grid stage took thirteen components and seven bugs, and the rest of this report walks through both. The column stage (§10) adds five more components.
 
 ```text
 footprint curve
@@ -213,17 +210,34 @@ Anchor the series at the center instead and the irregularity splits across all f
 
 **Columns on the façade line are legitimate.** The boundary columns from §7 are kept by design, so don't read them as a bug.
 
-**None of this is a structural claim.** Bay size, grid topology and column count are geometric facts. Member sizing, connections and lateral stability sit outside what this model covers (see §10).
+**None of this is a structural claim.** Bay size, grid topology and column count are geometric facts. Member sizing, connections and lateral stability sit outside what this model covers (see §11).
 
 ---
 
-## 10. Assumptions and known limits
+## 10. From points to columns
+
+Up to here the definition has produced 56 points. You cannot build with points, so the last stage turns each one into a round column.
+
+**Components:** `Plane Normal` (Vector → Plane), `Circle` (Curve → Primitive), `Unit Z` (Vector → Vector), `Amplitude` (Vector → Vector), `Extrude` (Surface → Freeform), and two sliders. In the definition image they sit in the purple group labelled "Pilotis Columns".
+
+1. `Plane Normal` takes the 56 surviving points as Origin and `Unit Z` as the Z-axis. The result is one horizontal plane sitting at each column position.
+2. `Circle` draws a circle on each plane. The radius comes from the ColRadius slider (21 cm), so each column is 42 cm across.
+3. `Amplitude` takes the unit vector, which is 1 long, and sets its length to the ColHeight slider (520 cm). This gives one upward vector 520 cm long.
+4. `Extrude` pushes every circle along that vector. The result is 56 round columns, 520 cm tall, standing on the footprint.
+
+Radius and height are independent sliders. Change them and the grid does not move. One thing to know: `Extrude` on a circle gives an open tube (a surface, not a closed solid). That is enough to see and measure in the viewport. If you need a solid, add a `Cap Holes` component after `Extrude`.
+
+A `Curve Closest Point` component also measures how far each surviving point sits from the footprint. The edge columns read 0, which is where the "0 cm from the edge" figures in §9 come from.
+
+---
+
+## 11. Assumptions and known limits
 
 - **Axis-aligned footprint.** The definition assumes the rectangle follows world X and Y. A rotated footprint means constructing the points *in the rectangle's own plane* instead of building them in world XY and moving them. A non-rectangular footprint goes further: the extents-based counting in §2 and §3 stops making sense, so the whole front end would need rethinking.
-- **No structural analysis.** Span capacity, deflection, buckling and lateral stability all depend on member sizes, material and bracing, and none of those exist in this model. The next metric on the list is **tributary area**: Voronoi cells of the column set, clipped to the footprint. It's a modest load-distribution proxy, the kind you meet in a first structures course, and I'd rather use that than pretend to more.
+- **No structural analysis.** Span capacity, deflection, buckling and lateral stability all depend on member sizes, material and bracing, and none of those exist in this model.
 - **Boundary tolerance.** `Point In Curve` falls back on Rhino's document tolerance for on-boundary decisions. A column within roughly 0.01 cm of the edge could flip in or out.
 - **Edge columns are spacing artifacts.** Their 0 cm offset comes from where the series is anchored and from the 300 cm spacing. It isn't design intent encoded anywhere in the model.
-- **One anchoring strategy only.** The grid is edge-anchored at west and south. A worthwhile later extension is a switch between edge-anchored and centred grids (see §9). The current version doesn't need it to be publishable.
+- **One anchoring strategy only.** The grid is edge-anchored at west and south. Centring it would split the leftover length across all four sides instead of leaving it at the east and north (see §9). This definition does not offer that choice.
 
 ---
 
@@ -244,8 +258,14 @@ Anchor the series at the center instead and the irregularity splits across all f
 | 11 | Move | Transform → Euclidean | local → world placement |
 | 12 | Point In Curve | Curve → Analysis | inside test per point |
 | 13 | Cull Pattern | Sets → List | keep the survivors |
+| 14 | Unit Z | Vector → Vector | upward direction |
+| 15 | Plane Normal | Vector → Plane | a horizontal plane at each surviving point |
+| 16 | Circle | Curve → Primitive | a circle on each plane (ColRadius) |
+| 17 | Amplitude | Vector → Vector | sets the vector length to the column height (ColHeight) |
+| 18 | Extrude | Surface → Freeform | circles become columns |
+| 19 | Curve Closest Point | Curve → Analysis | distance from each surviving point to the footprint |
 
-Not counted above: four number sliders feed the arithmetic, Bay Spacing X and Bay Spacing Y (300 each) and two constants set to 2 for the Addition components.
+Not counted above: six number sliders. Bay Spacing X and Bay Spacing Y (300 each) and two constants set to 2 feed the grid arithmetic; ColRadius (21) and ColHeight (520) feed the column stage.
 
 ## Appendix B: Checkpoint values
 
@@ -262,6 +282,9 @@ If your canvas disagrees with anything in this table, stop there and debug befor
 | Series Y | 9 values, ends 1324.805308 |
 | Cross Reference outputs | 72 entries each (0–71) |
 | Cull Pattern output | 56 points (7 × 8) |
+| Plane Normal output | 56 planes |
+| Circle output | 56 circles, radius 21 cm |
+| Extrude output | 56 columns, 520 cm tall |
 
 ## Appendix C: Bug journal, in the order they bit me
 

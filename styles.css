@@ -166,3 +166,8 @@ video{display:block; width:100%; border:1px solid var(--line); border-radius:8px
   .row-2,.row-3{grid-template-columns:1fr;}
   .card.lead .thumb{height:220px;}
 }
+.section-head{border-top:2px solid var(--ink); padding-top:16px; margin-top:64px;}
+.section-head .section-label{
+  font-size:1.5rem; font-weight:700; text-transform:none;
+  letter-spacing:0; color:var(--ink); margin:0 0 8px;
+}
