@@ -1,0 +1,24 @@
+# Deliberately empty.
+#
+# This slot is for design moves that can be traced to a named local instrument
+# (planning law, approved setback table, building code clause).
+# No entry is written here by default because no regulatory corpus has been
+# reviewed in this project. The engine will not invent a statutory number.
+#
+# When a corpus is available, add entries in the same shape as general.yml,
+# with source: local_regulatory and an extra `instrument` field, e.g.:
+#
+# - id: L01
+#   kind: constraint
+#   priority: 200
+#   source: local_regulatory
+#   instrument: "NAME OF INSTRUMENT, clause X"
+#   when:
+#     all:
+#       - {metric: frontage_m, op: "<", value: 0}
+#   finding: "..."
+#   evidence: "..."
+#   response: "..."
+#   verify: []
+#
+# Rules here outrank general heuristics when both match a metric.

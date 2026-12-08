@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="OA monogram">
+  <rect width="64" height="64" rx="8" fill="#1a1a1a"/>
+  <path d="M12 46V18h3.5l14 19.5V18H33v28h-3.4L15.5 26.2V46z" fill="#fafaf7"/>
+  <path d="M40 46V18h14v3.6H43.7v7.6h9.1v3.6h-9.1v8.3H55V46z" fill="#fafaf7"/>
+  <rect x="0" y="56" width="64" height="8" fill="#2f5cff"/>
+</svg>

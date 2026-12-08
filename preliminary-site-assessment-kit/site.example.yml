@@ -1,0 +1,78 @@
+# Worked example — a measured residential site with machine-independent paths.
+# The client name, location and figure-grid reference are withheld in this copy.
+# Every value here was measured or supplied; nothing is inferred from a design
+# brief or a statutory standard.
+#
+# To run this example, place the source files in ./inputs/ using these names:
+#   inputs/boundary.dxf     measured boundary + footprint layers
+#   inputs/context_cell.csv.gz   Google Open Buildings S2 cell (not committed: very large)
+#   inputs/contours_3d.dxf  optional 3D contour lines with Z elevations
+#   inputs/dem.tif          optional DEM for contours, hillshades and flow rasters
+# Wind is fetched automatically from Open-Meteo when wind_json is null.
+# The source data is not included in this repository.
+
+project:
+  id: EXAMPLE-SITE
+  name: EXAMPLE RESIDENTIAL SITE
+  location: LOCATION WITHHELD
+  drawing_prefix: PSA
+  issue: P01
+  status: PRELIMINARY
+  epsg: 32631
+  anchor_display: "COORDINATE WITHHELD"
+  wind_grid_display: "GRID POINT WITHHELD"
+  site_line: "SITE     LOCATION WITHHELD"
+  boundary_source_display: "MEASURED BOUNDARY DXF"
+  contour_source_display: "SUPPLIED 3D CONTOURS"
+
+survey:
+  # One measured point is required. Shape without a location cannot be assessed.
+  anchor_e: 0.00                 # replace with a measured UTM easting
+  anchor_n: 0.00                 # replace with a measured UTM northing
+  boundary_dxf: "inputs/boundary.dxf"
+  boundary_layer: "A-SITE-BNDY"
+  footprint_layer: "A-SITE-BLDG"
+  drawing_units_per_metre: 100
+  local_origin_x: 0.0            # replace with the DXF local origin
+  local_origin_y: 0.0
+
+analysis:
+  context_cell: "inputs/context_cell.csv.gz"
+  context_buffer_m: 250
+  min_confidence: 0.75
+  # auto: use the 3D DXF when present; otherwise extract contours from the DEM
+  # across a 1000 m box around the georeferenced plot. Set contour_source to
+  # none and leave both inputs null to produce "GROUND LEVELS NOT SUPPLIED".
+  contour_source: "auto"          # auto | dxf | dem | none
+  contour_dxf: "inputs/contours_3d.dxf"
+  contour_extraction_radius_m: 1000
+  contour_buffer_m: 60
+  contour_interval_m: 1
+  dem_tif: "inputs/dem.tif"
+  flow_raster_source: null
+  wind_json: null                # null = fetch Open-Meteo for the anchor location
+  wind_start: "2015-01-01"
+  wind_end: "2025-12-31"
+  wind_timezone: "Etc/UTC"       # replace with the site's IANA timezone
+
+environment:
+  qgis_prefix: "C:/OSGeo4W/apps/qgis"
+  grass_bin: null
+
+# Optional human-supplied field evidence. Leave null and the engine records
+# the item as a survey gap rather than guessing a value.
+field_evidence:
+  neighbour_storeys: null
+  silt_line_m: null
+  flood_level_m: null
+  borehole_water_level_m: null
+  noise_dba: null
+  tree_girth_m: null
+
+outputs:
+  root: "outputs/example_site"
+
+rules:
+  general: "rules/general.yml"
+  heuristics: "rules/heuristics_library.yml"
+  regulatory: "rules/local_regulatory.yml"

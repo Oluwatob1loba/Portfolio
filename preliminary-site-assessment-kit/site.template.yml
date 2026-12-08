@@ -1,0 +1,69 @@
+# Copy this file to site.yml and fill it in. That is the only input file.
+# Paths may be absolute or relative to this engine folder.
+# Leave any field you have not measured as null: the engine will record it as
+# a survey gap, never as an assumed number.
+
+project:
+  id: SITE_ID                    # short, no spaces
+  name: SITE NAME
+  location: CITY / LGA / STATE
+  drawing_prefix: ABC-SA
+  issue: P01
+  status: PRELIMINARY
+  epsg: 32631                    # replace with the site's projected CRS
+  # Display-only overrides for public/portfolio copies. Leave null for normal runs.
+  anchor_display: null
+  wind_grid_display: null
+  site_line: null
+  boundary_source_display: null
+  contour_source_display: null
+
+survey:
+  anchor_e: 0.00                 # measured UTM easting of the NW corner
+  anchor_n: 0.00                 # measured UTM northing of the NW corner
+  boundary_dxf: "path/to/boundary.dxf"
+  boundary_layer: "A-SITE-BNDY"  # layer carrying the boundary polylines
+  footprint_layer: "A-SITE-BLDG" # layer carrying the measured footprint
+  drawing_units_per_metre: 100
+  local_origin_x: 0.0            # DXF local origin mapped to the anchor
+  local_origin_y: 0.0
+
+analysis:
+  context_cell: "path/to/cell.csv.gz"   # Google Open Buildings S2 cell
+  context_buffer_m: 250
+  min_confidence: 0.75
+  # Contours: auto uses the DXF if supplied, otherwise extracts contours from
+  # the DEM. Set dxf or dem to force one source, or none to state that ground
+  # levels were not supplied. A 1000 m extraction box is the baseline because
+  # contouring needs terrain beyond the plot boundary.
+  contour_source: "auto"          # auto | dxf | dem | none
+  contour_dxf: null               # optional 3D contour polylines with Z
+  contour_extraction_radius_m: 1000
+  contour_buffer_m: 60            # final clip around the measured plot
+  contour_interval_m: 1
+  dem_tif: "path/to/dem.tif"      # optional; omit for the no-terrain mode
+  flow_raster_source: null      # or path to an existing flow-accumulation raster
+  wind_json: null               # null = fetch from Open-Meteo automatically
+  wind_start: "2015-01-01"
+  wind_end: "2025-12-31"
+  wind_timezone: "Etc/UTC"       # replace with the site's IANA timezone
+
+environment:
+  qgis_prefix: "C:/OSGeo4W/apps/qgis"
+  grass_bin: null
+
+field_evidence:
+  neighbour_storeys: null
+  silt_line_m: null
+  flood_level_m: null
+  borehole_water_level_m: null
+  noise_dba: null
+  tree_girth_m: null
+
+outputs:
+  root: "outputs/site_id"
+
+rules:
+  general: "rules/general.yml"
+  heuristics: "rules/heuristics_library.yml"
+  regulatory: "rules/local_regulatory.yml"

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oluwatob1loba.github.io/Portfolio/sitemap.xml
