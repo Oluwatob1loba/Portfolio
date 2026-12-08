@@ -20,6 +20,30 @@
   window.addEventListener('resize', onScroll);
   onScroll();
 
+  var menuButton = document.querySelector('.nav-toggle');
+  if (nav && menuButton) {
+    function setMenu(open) {
+      nav.classList.toggle('is-open', open);
+      menuButton.setAttribute('aria-expanded', String(open));
+      menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    menuButton.addEventListener('click', function () {
+      setMenu(!nav.classList.contains('is-open'));
+    });
+    var primaryLinks = menuButton.parentNode.querySelector('.links');
+    if (primaryLinks) {
+      Array.prototype.forEach.call(primaryLinks.querySelectorAll('a'), function (link) {
+        link.addEventListener('click', function () { setMenu(false); });
+      });
+    }
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+        setMenu(false);
+        menuButton.focus();
+      }
+    });
+  }
+
   var reveals = document.querySelectorAll('[data-reveal]');
   if ('IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function (entries) {
