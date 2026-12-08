@@ -1,0 +1,10 @@
+site.yml
+site.public.yml
+PORTFOLIO.md
+outputs/
+inputs/*
+!inputs/README.md
+run_last.log
+spawn_test.py
+__pycache__/
+*.pyc

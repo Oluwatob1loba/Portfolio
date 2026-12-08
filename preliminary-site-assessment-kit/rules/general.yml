@@ -1,0 +1,673 @@
+# General Design Heuristics Library - active subset.
+#
+# These are non-statutory design heuristics, not approval conditions. Each rule
+# carries a source, a reference, a confidence note and a verification action.
+# The broader catalogue, including heuristics that are not yet computable from
+# site.yml, lives in rules/heuristics_library.yml.
+#
+# Only rules with status: active are evaluated by the engine. Thresholds are
+# screening triggers, not standards. A response that needs a number carries a
+# verification action instead of a fixed value.
+
+- id: G01
+  kind: constraint
+  priority: 95
+  category: compact_planning
+  source: general_design_heuristics
+  reference: "Compact infill planning; YourHome - choosing and using a site"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: frontage_m, op: "<", value: 12}
+  finding: "Measured frontage is {frontage_m:.2f} m."
+  evidence: "Measured boundary layer {boundary_layer}."
+  response: "Keep entry and service core on one edge; avoid a central circulation spine."
+  verify: []
+
+- id: G02
+  kind: constraint
+  priority: 84
+  category: water_and_maintenance
+  source: general_design_heuristics
+  reference: "Canada.ca / Saskatoon foundation-drainage guidance"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: rear_clearance_m, op: "<", value: 2}
+  finding: "Rear clearance measures {rear_clearance_m:.2f} m."
+  evidence: "Measured boundary and footprint layers."
+  response: "Reserve the rear edge for drainage and maintenance access until the boundary is confirmed."
+  verify: ["confirm rear boundary with surveyor"]
+
+- id: G03
+  kind: constraint
+  priority: 85
+  category: evidence_quality
+  source: general_design_heuristics
+  reference: "GDAL DEM processing; map-scale evidence rule"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: dem_res_m, op: ">", value: 10}
+  finding: "Terrain raster cell size is {dem_res_m:.0f} m."
+  evidence: "DEM metadata; hillshade and flow rasters."
+  response: "Do not make plot-scale flood or shadow claims from these rasters; obtain a finer DEM."
+  verify: ["finer-resolution DEM"]
+
+- id: G04
+  kind: constraint
+  priority: 70
+  category: privacy
+  source: general_design_heuristics
+  reference: "Essex Design Guide; UK residential privacy SPDs"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: neighbour_storeys, op: "==", value: null}
+  finding: "Neighbouring storey heights are not available."
+  evidence: "Open Buildings supplies outline geometry only."
+  response: "Defer overlooking and screening decisions until heights and window positions are surveyed."
+  verify: ["storey heights and window positions"]
+
+- id: G05
+  kind: constraint
+  priority: 72
+  category: evidence_quality
+  source: general_design_heuristics
+  reference: "Evidence hierarchy in README; survey-gap rule"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: field_gap_count, op: ">", value: 0}
+  finding: "{field_gap_count} field evidence items remain unmeasured."
+  evidence: "site.yml field_evidence section."
+  response: "Schedule the listed survey items before detailed design; no value is assumed here."
+  verify: ["field survey items listed on Sheet 11"]
+
+- id: G06
+  kind: constraint
+  priority: 60
+  category: boundary_condition
+  source: general_design_heuristics
+  reference: "Small infill plot planning; boundary confirmation practice"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: west_clearance_m, op: ">", value: 1}
+      - {metric: west_clearance_m, op: "<", value: 3}
+  finding: "Measured west strip is {west_clearance_m:.2f} m."
+  evidence: "Measured footprint against boundary layer."
+  response: "Treat the west strip as open edge; confirm the statutory setback before any built encroachment."
+  verify: ["statutory setback confirmation"]
+
+- id: G07
+  kind: constraint
+  priority: 64
+  category: daylight_and_privacy
+  source: general_design_heuristics
+  reference: "Essex Design Guide; daylight and overlooking rules"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: east_clearance_m, op: "<", value: 0.5}
+  finding: "Measured east clearance is {east_clearance_m:.2f} m."
+  evidence: "Measured footprint east edge against boundary layer."
+  response: "Treat the east edge as tightly bounded; use deep reveals and high-level daylight rather than relying on side views."
+  verify: ["neighbour window positions"]
+
+- id: G08
+  kind: constraint
+  priority: 66
+  category: compact_planning
+  source: general_design_heuristics
+  reference: "YourHome - small sites; BRANZ compact-form guidance"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: plot_area_m2, op: "<", value: 120}
+  finding: "Measured plot area is {plot_area_m2:.1f} square metres."
+  evidence: "Measured boundary layer; {vertex_count} vertices."
+  response: "Use one compact service core; avoid separate laundry, store and circulation wings."
+  verify: ["client spatial brief"]
+
+- id: G09
+  kind: constraint
+  priority: 64
+  category: site_coverage
+  source: general_design_heuristics
+  reference: "YourHome - site coverage and open space"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: footprint_coverage, op: ">", value: 0.55}
+  finding: "Footprint covers {footprint_coverage:.0%} of the plot."
+  evidence: "Measured boundary and footprint layers."
+  response: "Protect the remaining ground as drainage and outdoor space; avoid extending the footprint at ground level."
+  verify: ["site coverage limit from the relevant authority"]
+
+- id: G10
+  kind: constraint
+  priority: 62
+  category: ground_levels
+  source: general_design_heuristics
+  reference: "Site level-survey practice; cut-and-fill rule of thumb"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: contour_count, op: ">", value: 0}
+      - {metric: contour_range_m, op: ">=", value: 3}
+  finding: "Contours span {contour_range_m:.2f} m across the assessment area."
+  evidence: "{contour_count} clipped contour segments."
+  response: "Set out floor levels from surveyed spot levels before choosing a single ground plane."
+  verify: ["site level book"]
+
+- id: G11
+  kind: constraint
+  priority: 60
+  category: ventilation
+  source: general_design_heuristics
+  reference: "YourHome - ventilation; hot-humid climate caveat"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: wind_calm, op: ">", value: 5}
+  finding: "Calm conditions occur in {wind_calm:.2f} percent of wind hours."
+  evidence: "{wind_hours:,} hourly Open-Meteo records."
+  response: "Do not rely on wind alone for cooling; combine stack ventilation with ceiling fans and shaded night purge."
+  verify: ["on-site breeze observation"]
+
+- id: G12
+  kind: constraint
+  priority: 58
+  category: context
+  source: general_design_heuristics
+  reference: "Urban infill daylight practice; Open Buildings context analysis"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: context_count, op: ">", value: 300}
+  finding: "{context_count} neighbouring footprints fall within {context_buffer_m:.0f} m."
+  evidence: "Open Buildings v3, confidence >= {min_confidence:.2f}."
+  response: "Assume constrained sky view; favour high-level daylight and avoid private rooms against the closest flank."
+  verify: ["site sky-view and overshadowing check"]
+
+- id: G13
+  kind: constraint
+  priority: 56
+  category: evidence_quality
+  source: general_design_heuristics
+  reference: "Evidence hierarchy in README; terrain raster rule"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: dem_available, op: "==", value: false}
+  finding: "No DEM is available for terrain analysis."
+  evidence: "analysis.dem_tif is null or absent."
+  response: "Do not draw drainage or shadow conclusions from terrain until a DEM or level survey is supplied."
+  verify: ["DEM or level survey"]
+
+- id: G14
+  kind: constraint
+  priority: 54
+  category: ground_levels
+  source: general_design_heuristics
+  reference: "Evidence hierarchy in README; ground-levels-not-supplied mode"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: ground_levels_status, op: "==", value: "NOT SUPPLIED"}
+  finding: "Ground levels were not supplied."
+  evidence: "No contour DXF or DEM was available."
+  response: "Hold floor and threshold levels as survey items; do not infer a datum from neighbouring titles."
+  verify: ["site level survey"]
+
+- id: G15
+  kind: constraint
+  priority: 52
+  category: compact_planning
+  source: general_design_heuristics
+  reference: "YourHome - narrow urban infill blocks"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: frontage_m, op: "<", value: 10}
+      - {metric: footprint_w, op: ">", value: 7}
+  finding: "Frontage is {frontage_m:.2f} m and footprint width is {footprint_w:.2f} m."
+  evidence: "Measured boundary and footprint layers."
+  response: "Keep one main circulation zone; avoid splitting the plan into two narrow wings."
+  verify: []
+
+- id: G16
+  kind: constraint
+  priority: 50
+  category: evidence_quality
+  source: general_design_heuristics
+  reference: "Evidence hierarchy in README; survey-gap rule"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: field_gap_count, op: ">=", value: 8}
+  finding: "{field_gap_count} survey items remain open."
+  evidence: "site.yml field_evidence section."
+  response: "Keep the response schedule preliminary until the listed survey items are closed."
+  verify: ["field survey items listed on Sheet 11"]
+
+- id: G17
+  kind: constraint
+  priority: 48
+  category: wind_and_rain
+  source: general_design_heuristics
+  reference: "YourHome - wind-driven rain; entrance shelter practice"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: wind_mean, op: ">", value: 15}
+  finding: "Mean wind speed is {wind_mean:.2f} km/h."
+  evidence: "{wind_hours:,} hourly Open-Meteo records."
+  response: "Protect entrances from wind-driven rain and place inlets away from the strongest gust path."
+  verify: ["local wind-driven rain review"]
+
+- id: G18
+  kind: constraint
+  priority: 46
+  category: outdoor_space
+  source: general_design_heuristics
+  reference: "YourHome - site planning; private open-space rule"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: plot_area_m2, op: ">", value: 300}
+      - {metric: footprint_coverage, op: "<", value: 0.25}
+  finding: "Plot area is {plot_area_m2:.1f} square metres with only {footprint_coverage:.0%} coverage."
+  evidence: "Measured boundary and footprint layers."
+  response: "Use the residual ground as a shaded courtyard or rain garden rather than scattered leftover strips."
+  verify: ["client outdoor-space brief"]
+
+- id: G99
+  kind: constraint
+  priority: 10
+  category: process
+  source: general_design_heuristics
+  reference: "General design-review practice"
+  confidence: established
+  status: active
+  when:
+    all: []
+  finding: "This is a preliminary assessment based on measured and derived evidence."
+  evidence: "Evidence hierarchy in README."
+  response: "Confirm every design move against the client brief and a local professional before detailed design."
+  verify: []
+
+- id: O01
+  kind: opportunity
+  priority: 95
+  category: threshold_and_water
+  source: general_design_heuristics
+  reference: "YourHome - site planning; SuDS management train"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: front_clearance_m, op: ">", value: 4}
+  finding: "Measured front clearance is {front_clearance_m:.2f} m."
+  evidence: "Measured footprint north edge against the boundary."
+  response: "Use the front setback as an arrival court, storm buffer and shaded threshold rather than filling it."
+  verify: []
+
+- id: O02
+  kind: opportunity
+  priority: 88
+  category: ground_levels
+  source: general_design_heuristics
+  reference: "Cut-and-fill rule of thumb; level-survey practice"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: contour_count, op: ">", value: 0}
+      - {metric: contour_range_m, op: "<", value: 3}
+  finding: "Contours span only {contour_range_m:.2f} m across the assessment area."
+  evidence: "{contour_count} clipped one-metre contour segments."
+  response: "Adopt a single-level ground plane; reserve cut and fill for local threshold adjustment."
+  verify: ["absolute site levels"]
+
+- id: O03
+  kind: opportunity
+  priority: 84
+  category: outdoor_space
+  source: general_design_heuristics
+  reference: "YourHome - private open space and shaded outdoor rooms"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: footprint_coverage, op: "<", value: 0.45}
+  finding: "Measured footprint covers {footprint_coverage:.0%} of the plot."
+  evidence: "Measured boundary and footprint layers."
+  response: "Retain the residual ground as a shaded outdoor room rather than distributing it as thin leftover space."
+  verify: []
+
+- id: O04
+  kind: opportunity
+  priority: 80
+  category: ventilation
+  source: general_design_heuristics
+  reference: "Essex Design Guide; YourHome cross-ventilation"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: prevailing_southwest, op: "==", value: true}
+  finding: "Prevailing wind is from the southwest at {wind_prevailing_deg:.0f} degrees."
+  evidence: "{wind_hours:,} hourly Open-Meteo records, {wind_period}."
+  response: "Place low-level inlets on the sheltered southwest edge and high-level outlets opposite to support cross-ventilation, subject to rain and security checks."
+  verify: ["wind-driven rain and security review"]
+
+- id: O05
+  kind: opportunity
+  priority: 76
+  category: solar_and_daylight
+  source: general_design_heuristics
+  reference: "YourHome - orientation; DOE/NREL passive solar strategies"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: solar_exposure_available, op: "==", value: true}
+  finding: "East and west facades are the principal solar load in this latitude."
+  evidence: "Four indicative hillshades; {dem_res_m:.0f} m DEM."
+  response: "Shade east and west glazing with vertical fins or deep reveals; favour north-facing daylight where the plot allows."
+  verify: ["plot-scale shadow study with a finer DEM"]
+
+- id: O06
+  kind: opportunity
+  priority: 72
+  category: context
+  source: general_design_heuristics
+  reference: "Urban infill frontage alignment practice"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: context_count, op: ">", value: 100}
+  finding: "{context_count} neighbouring footprints within {context_buffer_m:.0f} m."
+  evidence: "Open Buildings v3, confidence >= {min_confidence:.2f}."
+  response: "Read the plot as infill within an established grain; align the street edge with adjoining built frontages."
+  verify: ["adjoining frontage alignment on site"]
+
+- id: O07
+  kind: opportunity
+  priority: 50
+  category: compact_planning
+  source: general_design_heuristics
+  reference: "YourHome - compact planning; BuildingGreen flexibility checklist"
+  confidence: established
+  status: active
+  when:
+    all: []
+  finding: "Measured plot area is {plot_area_m2:.1f} square metres."
+  evidence: "Measured boundary layer; {vertex_count} vertices."
+  response: "Consolidate services and wet cores into one zone so the compact plot remains legible and freely drained."
+  verify: []
+
+- id: O08
+  kind: opportunity
+  priority: 74
+  category: ground_levels
+  source: general_design_heuristics
+  reference: "Evidence hierarchy in README; ground-levels-not-supplied mode"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: ground_levels_status, op: "==", value: "NOT SUPPLIED"}
+  finding: "Ground levels were not supplied."
+  evidence: "No contour DXF or DEM was available."
+  response: "Commission a level survey before fixing floor levels; use measured clearance and orientation until then."
+  verify: ["site level survey"]
+
+- id: O09
+  kind: opportunity
+  priority: 70
+  category: ground_levels
+  source: general_design_heuristics
+  reference: "Site level-survey practice; threshold adjustment rule"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: ground_levels_status, op: "==", value: "SUPPLIED"}
+      - {metric: contour_count, op: ">", value: 0}
+  finding: "Contour levels are available for the assessment area."
+  evidence: "Contour interval {contour_interval_m:.0f} m; range {contour_range_m:.2f} m."
+  response: "Set one datum from surveyed levels and keep changes local to thresholds and drainage falls."
+  verify: ["absolute site levels"]
+
+- id: O10
+  kind: opportunity
+  priority: 72
+  category: solar_and_daylight
+  source: general_design_heuristics
+  reference: "YourHome - east and west sun control"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: east_clearance_m, op: "<", value: 0.5}
+      - {metric: solar_exposure_available, op: "==", value: true}
+  finding: "The measured east edge is tightly bounded."
+  evidence: "East clearance {east_clearance_m:.2f} m; indicative solar raster available."
+  response: "Use vertical fins and deep reveals on the east facade; reserve any open strip for a planted heat buffer."
+  verify: ["on-site shadow study"]
+
+- id: O11
+  kind: opportunity
+  priority: 70
+  category: threshold_and_water
+  source: general_design_heuristics
+  reference: "SuDS management train; rain-garden siting rule"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: front_clearance_m, op: ">", value: 8}
+  finding: "Front clearance is {front_clearance_m:.2f} m."
+  evidence: "Measured footprint against boundary layer."
+  response: "Use the deep front zone as a shaded rain garden or infiltration strip before it becomes hard landscape."
+  verify: ["soil infiltration test"]
+
+- id: O12
+  kind: opportunity
+  priority: 68
+  category: outdoor_space
+  source: general_design_heuristics
+  reference: "YourHome - courtyard planning on larger plots"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: plot_area_m2, op: ">", value: 250}
+  finding: "Measured plot area is {plot_area_m2:.1f} square metres."
+  evidence: "Measured boundary layer; {vertex_count} vertices."
+  response: "Use a compact courtyard to concentrate open space and keep the building edge legible."
+  verify: []
+
+- id: O13
+  kind: opportunity
+  priority: 66
+  category: envelope
+  source: general_design_heuristics
+  reference: "BuildingGreen - future-proofing checklist; overhang rule of thumb"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: footprint_coverage, op: ">=", value: 0.45}
+      - {metric: footprint_coverage, op: "<", value: 0.65}
+  finding: "Footprint covers {footprint_coverage:.0%} of the plot."
+  evidence: "Measured boundary and footprint layers."
+  response: "Use roof overhangs and deep reveals as the main environmental control before adding mechanical layers."
+  verify: ["rain and sun path check"]
+
+- id: O14
+  kind: opportunity
+  priority: 64
+  category: ventilation
+  source: general_design_heuristics
+  reference: "YourHome - breeze capture; wind-rose interpretation"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: wind_mean, op: ">", value: 10}
+  finding: "Mean wind speed is {wind_mean:.2f} km/h."
+  evidence: "{wind_hours:,} hourly Open-Meteo records."
+  response: "Place operable openings on the prevailing approach and keep internal cross-flow paths as direct as the plan allows."
+  verify: ["security and wind-driven rain review"]
+
+- id: O15
+  kind: opportunity
+  priority: 62
+  category: ventilation
+  source: general_design_heuristics
+  reference: "YourHome - stack ventilation in calm climates"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: wind_calm, op: ">", value: 10}
+  finding: "Calm conditions occur in {wind_calm:.2f} percent of wind hours."
+  evidence: "{wind_hours:,} hourly Open-Meteo records."
+  response: "Pair low inlets with high outlets or a stairwell vent to keep air moving when cross-breezes fail."
+  verify: ["stack-effect check at design stage"]
+
+- id: O16
+  kind: opportunity
+  priority: 60
+  category: daylight
+  source: general_design_heuristics
+  reference: "McD BERL daylight thumb rule; Essex Design Guide"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: context_count, op: "<", value: 50}
+  finding: "Only {context_count} neighbouring footprints were mapped within {context_buffer_m:.0f} m."
+  evidence: "Open Buildings v3, confidence >= {min_confidence:.2f}."
+  response: "Use the lower obstruction level to place daylit habitable rooms on the least constrained facades."
+  verify: ["site overshadowing check"]
+
+- id: O17
+  kind: opportunity
+  priority: 58
+  category: privacy
+  source: general_design_heuristics
+  reference: "Essex Design Guide; UK residential privacy SPDs"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: neighbour_storeys, op: "!=", value: null}
+  finding: "Neighbouring storey data are available."
+  evidence: "Field or surveyed storey counts."
+  response: "Use the recorded heights to place screening only where overlooking is demonstrated, not as a blanket response."
+  verify: ["window and balcony positions"]
+
+- id: O18
+  kind: opportunity
+  priority: 56
+  category: evidence_quality
+  source: general_design_heuristics
+  reference: "GDAL hillshade and D8 flow practice"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: dem_available, op: "==", value: true}
+      - {metric: dem_res_m, op: "<=", value: 10}
+  finding: "A {dem_res_m:.0f} m DEM is available."
+  evidence: "DEM-derived hillshades and flow accumulation."
+  response: "Use the finer terrain model for indicative shadow and drainage checks, then verify on site."
+  verify: ["site shadow and level survey"]
+
+- id: O19
+  kind: opportunity
+  priority: 54
+  category: evidence_quality
+  source: general_design_heuristics
+  reference: "Evidence hierarchy in README; survey-closeout rule"
+  confidence: established
+  status: active
+  when:
+    all:
+      - {metric: field_gap_count, op: "==", value: 0}
+  finding: "No field evidence gaps remain in site.yml."
+  evidence: "site.yml field_evidence section."
+  response: "Fix the confirmed survey values into the design brief before changing any measure."
+  verify: []
+
+- id: O20
+  kind: opportunity
+  priority: 52
+  category: ground_levels
+  source: general_design_heuristics
+  reference: "Cut-and-fill rule of thumb; stepped-site practice"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: contour_range_m, op: ">=", value: 3}
+      - {metric: dem_available, op: "==", value: true}
+  finding: "Contours span {contour_range_m:.2f} m across the assessment area."
+  evidence: "{contour_count} clipped contour segments."
+  response: "Reserve a single stepped transition zone instead of distributing level changes across every room."
+  verify: ["site level book"]
+
+- id: O21
+  kind: opportunity
+  priority: 50
+  category: threshold_and_water
+  source: general_design_heuristics
+  reference: "YourHome - narrow-block entry and service planning"
+  confidence: directional
+  status: active
+  when:
+    all:
+      - {metric: frontage_m, op: ">=", value: 12}
+  finding: "Measured frontage is {frontage_m:.2f} m."
+  evidence: "Measured boundary layer {boundary_layer}."
+  response: "Separate the public arrival from the service entry and give each a clear, shaded threshold."
+  verify: []
+
+- id: O99
+  kind: opportunity
+  priority: 10
+  category: process
+  source: general_design_heuristics
+  reference: "General design-review practice"
+  confidence: established
+  status: active
+  when:
+    all: []
+  finding: "Measured geometry is available for adaptation."
+  evidence: "Measured boundary and footprint layers."
+  response: "Carry the measured dimensions forward as the controlling brief for any later design changes."
+  verify: []

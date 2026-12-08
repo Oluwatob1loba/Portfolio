@@ -5,136 +5,192 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oluwatobiloba Ajegbemika — Portfolio</title>
 <meta name="description" content="Building Technology · Parametric Design. 3D models, CAD, and parametric definitions.">
+<link rel="canonical" href="https://oluwatob1loba.github.io/Portfolio/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Oluwatobiloba Ajegbemika — Portfolio">
+<meta property="og:url" content="https://oluwatob1loba.github.io/Portfolio/">
+<meta property="og:title" content="Oluwatobiloba Ajegbemika — Portfolio">
+<meta property="og:description" content="Building Technology · Parametric Design. 3D models, CAD, and parametric definitions.">
+<meta property="og:image" content="https://oluwatob1loba.github.io/Portfolio/models/villa-savoye/gallery/villa-savoye-exterior-landscape.jpeg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<nav aria-label="Primary">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav over-hero" aria-label="Primary">
   <div class="brand"><a href="index.html" style="color:inherit;">Oluwatobiloba Ajegbemika</a></div>
   <div class="links">
-    <a href="#models">3D Models</a>
+    <a href="#models">3D Models &amp; Drawings</a>
     <a href="#computational">Computational Methods</a>
+    <a href="preliminary-site-assessment-kit.html">Site Assessment</a>
     <a href="resume.pdf">Résumé</a>
     <a href="https://github.com/Oluwatob1loba">GitHub</a>
   </div>
 </nav>
 
-<div class="wrap">
-  <div class="hero">
-    <h1>CAD · 3D Modelling · Parametric Design</h1>
-    <p>Rhino models, CAD drawings, and Grasshopper definitions. A working
-       portfolio, updated as work is added.</p>
+<header class="hero-cover">
+  <img src="models/villa-savoye/gallery/villa-savoye-exterior-landscape.jpeg"
+       alt="Villa Savoye model in a landscaped setting, raised on pilotis"
+       fetchpriority="high" width="1365" height="768">
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-cover-inner">
+    <p class="hero-eyebrow">CAD · 3D Modelling · Parametric Design</p>
+    <h1>Tools for the<br>built environment.</h1>
+    <p class="hero-lede">I build tools for the built environment involving parametric studies, CAD documentation and lightweight apps that turn messy information into something professionals and everyday people can use.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#work">Selected work</a>
+      <a class="btn ghost" href="mailto:demiladeajegbemika@gmail.com">Contact</a>
+    </div>
+    <p class="hero-contact">+234 815 804 1849 · demiladeajegbemika@gmail.com</p>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <section class="statement" data-reveal>
+    <p class="statement-lead">The portfolio collects design studies, computational methods and working prototypes.</p>
+    <p class="statement-sub">Rhino models, CAD drawings, and Grasshopper definitions.</p>
+  </section>
+
+  <div class="mode-legend" aria-label="How work is labelled">
+    <span><b>Study</b> built to understand a reference.</span>
+    <span><b>Prototype</b> a working method, not a finished product.</span>
+    <span><b>Applied</b> used on a real brief.</span>
   </div>
 
-  <div class="section-head" id="models">
-    <div class="section-label">CAD · 3D Models</div>
-    <p>Rhino models and CAD drawings.</p>
+  <section id="models" class="section-block">
+    <div class="section-head" data-reveal>
+      <div class="section-label">3D Models · CAD</div>
+      <p>3D models and CAD drawings.</p>
+    </div>
+
+    <div class="work-list" id="work">
+      <a class="work-row" href="models/villa-savoye.html" data-preview="models/villa-savoye/gallery/villa-savoye-exterior-landscape.jpeg">
+        <span class="work-num">01</span>
+        <span class="work-main">
+          <span class="work-kicker">3D Model · Rhino</span>
+          <span class="work-title">Villa Savoye: Architectural Study</span>
+          <span class="work-desc">Rhino model of Le Corbusier’s Villa Savoye (Poissy, 1929), with base drawings and three Grasshopper definitions.</span>
+          <img class="work-thumb" src="models/villa-savoye/gallery/villa-savoye-exterior-landscape.jpeg" alt="Landscaped exterior view of the Villa Savoye model" loading="lazy" width="1365" height="768">
+        </span>
+        <span class="work-mode">Study</span>
+        <span class="work-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="work-row" href="models/townhouse.html" data-preview="models/townhouse/gallery/townhouse-01-front.png">
+        <span class="work-num">02</span>
+        <span class="work-main">
+          <span class="work-kicker">3D Model · Rhino</span>
+          <span class="work-title">Townhouse</span>
+          <span class="work-desc">Rhino model of a mirrored pair of townhouses, with a butterfly roof, brick-clad upper volumes and a parametric privacy screen.</span>
+          <img class="work-thumb" src="models/townhouse/gallery/townhouse-01-front.png" alt="Front view of the townhouse Rhino model" loading="lazy" width="1340" height="757">
+        </span>
+        <span class="work-mode">Study</span>
+        <span class="work-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="work-row" href="models/floor-plan.html" data-preview="models/floor-plan/floor-plan-closeup.png">
+        <span class="work-num">03</span>
+        <span class="work-main">
+          <span class="work-kicker">CAD · Drawing</span>
+          <span class="work-title">Floor Plans</span>
+          <span class="work-desc">Ground and first floor plans of a residential building, drawn on a structural grid with dimensions and furniture layouts.</span>
+          <img class="work-thumb" src="models/floor-plan/floor-plan-closeup.png" alt="Detail of the ground floor plan drawing" loading="lazy" width="1337" height="925">
+        </span>
+        <span class="work-mode">Study</span>
+        <span class="work-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="feature" data-reveal>
+    <img src="models/villa-savoye/gallery/villa-savoye-hero.jpeg"
+         alt="Elevated view of the Villa Savoye model showing the roof terrace and ramp"
+         loading="lazy" width="1365" height="768">
+    <div class="feature-copy">
+      <h2>Villa Savoye: Architectural Study</h2>
+      <p>Shell, openings, ramp, stair and terrace — with base drawings and three Grasshopper definitions built on the model.</p>
+      <a class="btn light" href="models/villa-savoye.html">Open case study</a>
+    </div>
+  </section>
+
+  <section id="computational" class="section-block">
+    <div class="section-head" data-reveal>
+      <div class="section-label">Computational Methods</div>
+      <p>Grasshopper definitions, grouped by project. Each entry gives the logic in a few sentences, and the README in the definition folder walks through it step by step.</p>
+    </div>
+
+    <div class="method-grid">
+      <a class="method-card" href="computational.html#villa-savoye-window-railings" data-preview="assets/computational/villa-savoye-window-railings/villa-savoye-window-railings-poster.jpg" data-reveal>
+        <img src="assets/computational/villa-savoye-window-railings/villa-savoye-window-railings-poster.jpg" alt="Window railings definition running in Rhino and Grasshopper" loading="lazy" width="1280" height="640">
+        <span class="method-body">
+          <span class="work-kicker">Prototype · Grasshopper</span>
+          <span class="work-title">Window Railings</span>
+          <span class="work-desc">Villa Savoye. A row of vertical bars generated along an offset curve, with spacing, height and bar radius set by sliders.</span>
+        </span>
+      </a>
+
+      <a class="method-card" href="computational.html#villa-savoye-garage-door-panels" data-preview="assets/computational/villa-savoye-garage-door-panels/action-1.png" data-reveal>
+        <img src="assets/computational/villa-savoye-garage-door-panels/action-1.png" alt="Garage door panel definition in use in Rhino" loading="lazy" width="1457" height="792">
+        <span class="method-body">
+          <span class="work-kicker">Prototype · Grasshopper</span>
+          <span class="work-title">Garage Door Panels</span>
+          <span class="work-desc">Villa Savoye. Splits a curve into panel-width segments and scales each one, so a curved door line becomes a row of separate panels.</span>
+        </span>
+      </a>
+
+      <a class="method-card" href="computational.html#pilotis-grid" data-preview="assets/computational/pilotis-grid/pilotis-grid-poster.jpg" data-reveal>
+        <img src="assets/computational/pilotis-grid/pilotis-grid-poster.jpg" alt="Pilotis grid columns and Grasshopper definition" loading="lazy" width="1800" height="782">
+        <span class="method-body">
+          <span class="work-kicker">Prototype · Grasshopper</span>
+          <span class="work-title">Pilotis Grid</span>
+          <span class="work-desc">Villa Savoye. Builds a column grid from a footprint rectangle, removes the points outside it and extrudes the rest into columns.</span>
+        </span>
+      </a>
+
+      <a class="method-card" href="computational.html#townhouse-voronoi-privacy-screen" data-preview="assets/computational/townhouse-voronoi-privacy-screen/action.png" data-reveal>
+        <img src="assets/computational/townhouse-voronoi-privacy-screen/action.png" alt="Townhouse privacy screen definition in use in Rhino" loading="lazy" width="1786" height="847">
+        <span class="method-body">
+          <span class="work-kicker">Prototype · Grasshopper</span>
+          <span class="work-title">Privacy Screen</span>
+          <span class="work-desc">Townhouse. Random points become Voronoi cells inside a rectangle, and the cell walls are extruded into a perforated screen.</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section id="site-assessment" class="applied-band" data-reveal>
+    <div class="applied-copy">
+      <span class="kicker">Applied · GIS · Computational Design</span>
+      <h2>Preliminary Site Assessment Kit</h2>
+      <p>A working prototype that helps a client ask better questions before design starts. Measured inputs, derived layers and survey gaps stay separate.</p>
+      <a class="btn light" href="preliminary-site-assessment-kit.html">Read the case study</a>
+    </div>
+    <div class="applied-visual">
+      <img src="assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context.jpg"
+           alt="Site Location and Context sheet from the worked assessment"
+           loading="lazy" width="1637" height="1158">
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <span class="footer-name">Oluwatobiloba Ayomide Ajegbemika</span>
+      <p>Tools for the built environment.</p>
+    </div>
+    <div class="footer-links">
+      <a href="mailto:demiladeajegbemika@gmail.com">demiladeajegbemika@gmail.com</a>
+      <a href="resume.pdf">Résumé</a>
+      <a href="https://github.com/Oluwatob1loba">GitHub</a>
+    </div>
   </div>
+</footer>
 
-  <div class="grid lead">
-    <a class="card lead" href="models/villa-savoye.html">
-      <div class="thumb">
-        <img src="models/villa-savoye/gallery/villa-savoye-exterior-landscape.jpeg"
-             alt="Landscaped exterior view of the Villa Savoye model"
-             loading="lazy">
-      </div>
-      <div class="body">
-        <div class="kicker">3D Model</div>
-        <h3>Villa Savoye: Architectural Study</h3>
-        <p>Rhino model of Le Corbusier’s Villa Savoye (Poissy, 1929), with base drawings and three Grasshopper definitions.</p>
-      </div>
-    </a>
-  </div>
-
-  <div class="grid">
-    <a class="card" href="models/townhouse.html">
-      <div class="thumb">
-        <img src="models/townhouse/gallery/townhouse-01-front.png"
-             alt="Front view of the townhouse Rhino model"
-             loading="lazy">
-      </div>
-      <div class="body">
-        <div class="kicker">3D Model</div>
-        <h3>Townhouse</h3>
-        <p>Rhino model of a mirrored pair of townhouses, with a butterfly roof, brick-clad upper volumes and a parametric privacy screen.</p>
-      </div>
-    </a>
-
-    <a class="card" href="models/floor-plan.html">
-      <div class="thumb">
-        <img src="models/floor-plan/floor-plan-closeup.png"
-             alt="Ground floor plan drawing"
-             loading="lazy">
-      </div>
-      <div class="body">
-        <div class="kicker">CAD</div>
-        <h3>Floor Plans</h3>
-        <p>Ground and first floor plans of a residential building, drawn on a structural grid with dimensions and furniture layouts.</p>
-      </div>
-    </a>
-  </div>
-
-  <div class="section-head" id="computational">
-    <div class="section-label">Computational Methods</div>
-    <p>Grasshopper definitions, grouped by project. Each entry gives the logic in a few sentences, and the README in the definition folder walks through it step by step.</p>
-  </div>
-
-  <div class="grid">
-    <a class="card" href="computational.html#villa-savoye-window-railings">
-      <div class="thumb">
-        <img src="assets/computational/villa-savoye-window-railings/villa-savoye-window-railings-poster.jpg"
-             alt="Window railings definition running in Rhino and Grasshopper"
-             loading="lazy">
-      </div>
-      <div class="body">
-        <div class="kicker">Computational Method · Grasshopper</div>
-        <h3>Window Railings</h3>
-        <p>Villa Savoye. A row of vertical bars generated along an offset curve, with spacing, height and bar radius set by sliders.</p>
-      </div>
-    </a>
-
-    <a class="card" href="computational.html#villa-savoye-garage-door-panels">
-      <div class="thumb">
-        <img src="assets/computational/villa-savoye-garage-door-panels/action-1.png"
-             alt="Garage door panel definition in use in Rhino"
-             loading="lazy">
-      </div>
-      <div class="body">
-        <div class="kicker">Computational Method · Grasshopper</div>
-        <h3>Garage Door Panels</h3>
-        <p>Villa Savoye. Splits a curve into panel-width segments and scales each one, so a curved door line becomes a row of separate panels.</p>
-      </div>
-    </a>
-
-    <a class="card" href="computational.html#pilotis-grid">
-      <div class="thumb">
-        <img src="assets/computational/pilotis-grid/pilotis-grid-poster.jpg"
-             alt="Pilotis grid columns and Grasshopper definition"
-             loading="lazy">
-      </div>
-      <div class="body">
-        <div class="kicker">Computational Method · Grasshopper</div>
-        <h3>Pilotis Grid</h3>
-        <p>Villa Savoye. Builds a column grid from a footprint rectangle, removes the points outside it and extrudes the rest into columns.</p>
-      </div>
-    </a>
-
-    <a class="card" href="computational.html#townhouse-voronoi-privacy-screen">
-      <div class="thumb">
-        <img src="assets/computational/townhouse-voronoi-privacy-screen/action.png"
-             alt="Townhouse privacy screen definition in use in Rhino"
-             loading="lazy">
-      </div>
-      <div class="body">
-        <div class="kicker">Computational Method · Grasshopper</div>
-        <h3>Privacy Screen</h3>
-        <p>Townhouse. Random points become Voronoi cells inside a rectangle, and the cell walls are extruded into a perforated screen.</p>
-      </div>
-    </a>
-  </div>
-</div>
-
-<footer>Oluwatobiloba Ayomide Ajegbemika</footer>
-
+<script src="site.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preliminary Site Assessment Kit — Portfolio</title>
+<meta name="description" content="A working prototype that helps clients ask better questions about a small site before design begins.">
+<link rel="canonical" href="https://oluwatob1loba.github.io/Portfolio/preliminary-site-assessment-kit.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Oluwatobiloba Ajegbemika — Portfolio">
+<meta property="og:url" content="https://oluwatob1loba.github.io/Portfolio/preliminary-site-assessment-kit.html">
+<meta property="og:title" content="Preliminary Site Assessment Kit — Portfolio">
+<meta property="og:description" content="A twelve-sheet A2 assessment set that keeps measured, derived and indicative evidence apart. Sanitised worked example.">
+<meta property="og:image" content="https://oluwatob1loba.github.io/Portfolio/assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav over-hero" aria-label="Primary">
+  <div class="brand"><a href="index.html" style="color:inherit;">Oluwatobiloba Ajegbemika</a></div>
+  <div class="links">
+    <a href="index.html#models">3D Models &amp; Drawings</a>
+    <a href="index.html#computational">Computational Methods</a>
+    <a href="preliminary-site-assessment-kit.html" aria-current="page">Site Assessment</a>
+    <a href="resume.pdf">Résumé</a>
+    <a href="https://github.com/Oluwatob1loba">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero-cover hero-article">
+  <img src="assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context-hi.jpg"
+       alt="Site Location and Context sheet from the worked assessment"
+       fetchpriority="high" width="1637" height="1158">
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-cover-inner">
+    <p class="hero-eyebrow">Applied · GIS · Computational Design</p>
+    <h1>Preliminary Site Assessment Kit</h1>
+    <p class="hero-lede">A working prototype for the first site conversation. Many clients can describe a look before they can say what they need to know about a plot. This kit turns measured inputs into a twelve-sheet A2 assessment that makes those questions visible before a design direction is fixed.</p>
+    <span class="hero-tag">Applied</span>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+<article id="site-assessment">
+  <div class="article-kicker">Issue P01 · Preliminary review</div>
+  <dl class="project-facts">
+    <div><dt>Output</dt><dd>Twelve A2 landscape sheets</dd></div>
+    <div><dt>Resolution</dt><dd>300 dpi with selectable text</dd></div>
+    <div><dt>Rules</dt><dd>41 active · 56 in catalogue</dd></div>
+    <div><dt>Mode</dt><dd>Applied</dd></div>
+  </dl>
+  <p class="meta">Public example: EXAMPLE RESIDENTIAL SITE</p>
+
+  <p>It works from a measured boundary and footprint, one known corner, an Open Buildings cell and a few stated decisions. The kit can be filled by hand, through the guided QGIS panel, or with an assistant on the user’s own machine. The user supplies the measurements and makes the judgement calls.</p>
+
+  <p>The set is formatted for preliminary review and can sit alongside other issue documents. It is not a survey, not an approval and not a finished design.</p>
+
+  <figure class="hero-fig">
+    <img src="assets/preliminary-site-assessment-kit/example-contact-sheet.png"
+         alt="Contact sheet of the twelve sheets in the worked preliminary site assessment"
+         fetchpriority="high" width="1956" height="1984">
+    <figcaption>Sanitised worked example: twelve engine-generated A2 sheets. The project name, location and coordinate displays are withheld; the measured plot shape comes from a real example and source geometry is not published.</figcaption>
+  </figure>
+
+  <p class="cap">The four sheets below open in the viewer for a quick look. For fine annotation, use <strong>Sharp PDF</strong> in the viewer or the sheet reader further down: the PDF keeps its text as vector, so it stays crisp at any zoom.</p>
+
+  <h2>What the kit produces</h2>
+
+  <p>Every human input lives in one config file. <code>site.example.yml</code> carries worked values, <code>site.template.yml</code> is blank, and <code>site.yml</code> is the local working copy. <code>run.bat</code> reproduces the assessment into <code>outputs.root</code> and leaves the source workspace untouched.</p>
+
+  <ul>
+    <li>Twelve A2 landscape sheets at 300 dpi with selectable text: site location and context, density and figure-ground, neighbouring development, ground levels and contours, indicative solar exposure, indicative daylight pathways, wind climate, measured building envelope, constraints, opportunities, basis of assessment and design responses.</li>
+    <li>Supporting outputs: <code>01_field/metrics.json</code>, <code>01_field/matrix.csv</code>, a QGIS project, a constraints GeoPackage, sheet previews and a sheet manifest.</li>
+  </ul>
+
+  <div class="row-2" style="--ar: 1600 / 1132">
+    <figure>
+      <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=1"
+           alt="Site Location and Context sheet from the worked assessment" loading="lazy" width="1637" height="1158">
+      <figcaption>Sheet 01 — measured plot within the Open Buildings context.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=1" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+    </figure>
+    <figure>
+      <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-12-design-response-schedule.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-12-design-response-schedule-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=12"
+           alt="Design Response Schedule sheet from the worked assessment" loading="lazy" width="1637" height="1158">
+      <figcaption>Sheet 12 — numbered constraints, opportunities and responses.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=12" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+    </figure>
+  </div>
+
+  <h2>How the guided workflow works</h2>
+
+  <ol>
+    <li>The user or designer confirms project identity, the authoritative boundary and footprint layers, one measured UTM point, the Open Buildings cell, the ground-level source, which field evidence actually exists, and the output folder.</li>
+    <li>Only supplied or derived values are entered into <code>site.yml</code>. Anything unmeasured stays <code>null</code> so it is recorded as a survey gap.</li>
+    <li>The kit is run with <code>run.bat</code> or from the QGIS panel. The twelve sheets, <code>metrics.json</code> and the sheet manifest are checked.</li>
+    <li>The output states what was measured, what was derived, what is indicative and what is still missing. The client and designer use it to decide what to ask next.</li>
+  </ol>
+
+  <p>The point is not automation. It is a clearer brief before design begins.</p>
+
+  <p>The QGIS plugin reduces the need to hand-edit YAML or involve an assistant. It collects inputs in plain language, writes the config and runs the engine inside QGIS. It is a working prototype: the real-profile GUI click-through is still the hand-off step.</p>
+
+  <div class="row-2" style="--ar: 1600 / 1132">
+    <figure>
+      <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-07-wind-climate.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-07-wind-climate-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=7"
+           alt="Wind Climate sheet with a sixteen-sector wind rose" loading="lazy" width="1637" height="1158">
+      <figcaption>Sheet 07 — wind rose from hourly Open-Meteo records.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=7" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+    </figure>
+    <figure>
+      <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-11-basis-and-limitations.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-11-basis-and-limitations-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=11"
+           alt="Basis of Assessment and Limitations sheet listing items requiring survey" loading="lazy" width="1637" height="1158">
+      <figcaption>Sheet 11 — evidence status and items requiring survey.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=11" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+    </figure>
+  </div>
+
+  <section class="sheet-reader" id="sheet-reader" aria-labelledby="reader-title">
+    <div class="reader-head">
+      <div>
+        <span class="kicker">Read the sheets</span>
+        <h2 id="reader-title">Twelve sheets, crisp at any zoom</h2>
+        <p>These sheets are drawn as vector lines and selectable text, not flat pictures. Pick a sheet below, then zoom inside the reader to read the small print. If the reader does not display inline on your device, open the sheet in a new tab.</p>
+      </div>
+      <a class="btn" id="reader-open" href="preliminary-site-assessment-kit/example_output.pdf#page=1" target="_blank" rel="noopener">Open sheet 01 in a new tab</a>
+    </div>
+
+    <div class="reader-pages" role="group" aria-label="Choose a sheet">
+      <button type="button" data-sheet="1" data-label="Site location and context" aria-pressed="true" title="Site location and context">01</button>
+      <button type="button" data-sheet="2" data-label="Density and figure-ground" aria-pressed="false" title="Density and figure-ground">02</button>
+      <button type="button" data-sheet="3" data-label="Neighbouring development" aria-pressed="false" title="Neighbouring development">03</button>
+      <button type="button" data-sheet="4" data-label="Ground levels and contours" aria-pressed="false" title="Ground levels and contours">04</button>
+      <button type="button" data-sheet="5" data-label="Indicative solar exposure" aria-pressed="false" title="Indicative solar exposure">05</button>
+      <button type="button" data-sheet="6" data-label="Indicative daylight pathways" aria-pressed="false" title="Indicative daylight pathways">06</button>
+      <button type="button" data-sheet="7" data-label="Wind climate" aria-pressed="false" title="Wind climate">07</button>
+      <button type="button" data-sheet="8" data-label="Measured building envelope" aria-pressed="false" title="Measured building envelope">08</button>
+      <button type="button" data-sheet="9" data-label="Constraints" aria-pressed="false" title="Constraints">09</button>
+      <button type="button" data-sheet="10" data-label="Opportunities" aria-pressed="false" title="Opportunities">10</button>
+      <button type="button" data-sheet="11" data-label="Basis of assessment" aria-pressed="false" title="Basis of assessment">11</button>
+      <button type="button" data-sheet="12" data-label="Design responses" aria-pressed="false" title="Design responses">12</button>
+    </div>
+    <span class="reader-current">Sheet 01 · Site location and context</span>
+    <div class="reader-frame">
+      <iframe id="sheet-frame"
+              data-pdf="preliminary-site-assessment-kit/example_output.pdf"
+              src="preliminary-site-assessment-kit/example_output.pdf?sheet=1#page=1"
+              title="Preliminary site assessment sheet 01"
+              loading="lazy"></iframe>
+    </div>
+    <p class="cap">If the reader stays blank, <a href="preliminary-site-assessment-kit/example_output.pdf" target="_blank" rel="noopener">open the full PDF in a new tab</a> and zoom there. The text is selectable.</p>
+  </section>
+
+  <h2>Design responses come from a growing library</h2>
+
+  <p><code>rules/general.yml</code> is the active subset: 41 evaluated rules, each with a category, source, reference, confidence note, finding, evidence, response and verification action. <code>rules/heuristics_library.yml</code> is the wider catalogue: 56 entries across ten categories, from orientation, daylight and ventilation to water, privacy, adaptability and process. Ten are linked to active rules, thirty wait for a metric and sixteen are research candidates. The library is meant to grow as more sites are tested.</p>
+
+  <p>Numeric thresholds are screening triggers, not standards. <code>rules/local_regulatory.yml</code> is deliberately empty until a reviewed instrument can be cited, so no statutory setback is inferred. Rule counts are written into the output so the set is visibly open to extension.</p>
+
+  <h2>Evidence and limits</h2>
+
+  <p>The sheets keep four kinds of statement apart:</p>
+
+  <ul>
+    <li><strong>Measured</strong> — the boundary, footprint and one supplied UTM anchor.</li>
+    <li><strong>Derived</strong> — context footprints, wind statistics, contours and clearances.</li>
+    <li><strong>Indicative</strong> — hillshades and flow accumulation from a 30 m DEM.</li>
+    <li><strong>Gap</strong> — anything unmeasured, written on Sheet 11 with a verification action.</li>
+  </ul>
+
+  <p>Ground levels can come from a supplied 3D contour DXF, be extracted from a DEM, or be recorded as <strong>GROUND LEVELS NOT SUPPLIED</strong>. The DEM extraction radius is configurable because useful contours need terrain beyond the plot. Where only a coarse DEM is available, drainage and solar sheets stay indicative; no plot-scale flood or shadow claim is made from them.</p>
+
+  <p>The worked example assumes no field survey. Storey heights, flood levels, borehole level, noise, vegetation, absolute levels and statutory setbacks are listed for survey rather than filled in. The kit deliberately says little about aesthetics. The pack is issued for preliminary review only and is not for construction.</p>
+
+  <h2>Files and example</h2>
+
+  <div class="strip">
+    <a href="preliminary-site-assessment-kit/example_output.pdf">example_output.pdf</a>
+    <a href="assets/preliminary-site-assessment-kit/example-contact-sheet.png">Contact sheet</a>
+    <a href="preliminary-site-assessment-kit/site.example.yml">site.example.yml</a>
+    <a href="preliminary-site-assessment-kit/LIMITATIONS.md">LIMITATIONS.md</a>
+    <a href="preliminary-site-assessment-kit/LICENSE">MIT licence</a>
+  </div>
+
+  <p class="cap">Source inputs are not committed: the Open Buildings cell alone is about 2 GB. The public example uses neutral labels and withheld coordinate displays. Building footprints are Google Open Buildings v3; wind is from Open-Meteo; terrain is from OpenTopography or a supplied DEM. Those sources keep their own attribution terms.</p>
+</article>
+
+<nav class="project-rail" aria-label="Project navigation">
+  <a class="rail-item" href="computational.html">
+    <span class="rail-dir">Previous</span>
+    <strong>Computational Methods</strong>
+  </a>
+  <a class="rail-index" href="index.html">Index</a>
+  <a class="rail-item rail-next" href="index.html#work">
+    <span class="rail-dir">Next</span>
+    <strong>Selected work</strong>
+  </a>
+</nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div><span class="footer-name">Oluwatobiloba Ayomide Ajegbemika</span><p>Tools for the built environment.</p></div>
+    <div class="footer-links">
+      <a href="mailto:demiladeajegbemika@gmail.com">demiladeajegbemika@gmail.com</a>
+      <a href="resume.pdf">Résumé</a>
+      <a href="https://github.com/Oluwatob1loba">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+<script src="lightbox.js" defer></script>
+</body>
+</html>

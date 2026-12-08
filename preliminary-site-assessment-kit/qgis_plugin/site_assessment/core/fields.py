@@ -1,0 +1,56 @@
+"""Field names and labels shared by the plugin UI, validator and writer."""
+
+FIELDS = {
+    "project_id": "Project ID",
+    "project_name": "Project name",
+    "location": "Location text",
+    "site_line": "Title-block site line",
+    "epsg": "Projected CRS (EPSG code)",
+    "anchor_e": "Measured easting of the known corner",
+    "anchor_n": "Measured northing of the known corner",
+    "local_origin_x": "DXF local origin X",
+    "local_origin_y": "DXF local origin Y",
+    "boundary_dxf": "Boundary DXF",
+    "boundary_layer": "Boundary layer name",
+    "footprint_layer": "Footprint layer name",
+    "units_per_m": "Drawing units per metre",
+    "context_cell": "Open Buildings cell",
+    "contour_mode": "Ground levels source",
+    "contour_dxf": "3D contour DXF",
+    "dem_tif": "DEM raster",
+    "contour_radius": "Contour extraction radius (m)",
+    "output_dir": "Output folder",
+    "anchor_display": "Anchor text shown on drawings",
+    "wind_grid_display": "Wind grid text shown on drawings",
+}
+
+DEFAULTS = {
+    "project_id": "EXAMPLE-SITE",
+    "project_name": "EXAMPLE RESIDENTIAL SITE",
+    "location": "LOCATION WITHHELD",
+    "site_line": "SITE     LOCATION WITHHELD",
+    "epsg": "32631",
+    "anchor_e": "",
+    "anchor_n": "",
+    "local_origin_x": "0.0",
+    "local_origin_y": "0.0",
+    "boundary_dxf": "",
+    "boundary_layer": "A-SITE-BNDY",
+    "footprint_layer": "A-SITE-BLDG",
+    "units_per_m": "100",
+    "context_cell": "",
+    "contour_mode": "auto",
+    "contour_dxf": "",
+    "dem_tif": "",
+    "contour_radius": "1000",
+    "output_dir": "",
+    "anchor_display": "",
+    "wind_grid_display": "",
+}
+
+CONTOUR_MODES = [
+    ("auto", "Use supplied contours; otherwise extract from a DEM"),
+    ("dxf", "Use supplied 3D contour DXF"),
+    ("dem", "Extract contours from a DEM"),
+    ("none", "Ground levels not supplied"),
+]

@@ -1,0 +1,635 @@
+meta:
+  title: "General Design Heuristics Library"
+  version: "0.2"
+  status: growing
+  purpose: >-
+    A non-statutory catalogue of architectural rules of thumb that an agent and
+    user can borrow from, assess and adapt. It is deliberately broader than the
+    active rulebook. Entries marked needs_metric are not yet evaluated by the
+    engine because site.yml does not supply the required input. Entries marked
+    research_candidate are directional ideas that need local verification.
+  evidence_rule: >-
+    No entry is a legal requirement. Numeric values are screening aids, not
+    standards. Climate, hemisphere, local code and measured site evidence
+    override the library.
+  contribution_rule: >-
+    Add one entry per heuristic with a source, a clear verification action and
+    an engine_status. Do not add statutory values here; those belong in
+    rules/lagos_regulatory.yml with a named instrument.
+
+entries:
+  - id: H001
+    category: orientation_and_form
+    heuristic: "Control east and west low-angle sun before optimising any other facade."
+    rationale: "Low morning and afternoon sun is harder to shade than high sun and drives overheating."
+    source: "YourHome - Orientation"
+    reference: "https://www.yourhome.gov.au/passive-design/orientation"
+    applies_to: "hot-humid and mixed climates"
+    engine_status: active
+    engine_link: O05, O10
+    verify: ["on-site shadow study"]
+
+  - id: H002
+    category: orientation_and_form
+    heuristic: "Place daytime living areas on the sun side where winter warmth is useful; in hot-humid climates prioritise shade and breeze instead."
+    rationale: "Orientation value changes by climate; a universal north or south rule is unsafe."
+    source: "YourHome - Orientation"
+    reference: "https://www.yourhome.gov.au/passive-design/orientation"
+    applies_to: "climate-dependent"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["climate zone", "site sun path"]
+
+  - id: H003
+    category: orientation_and_form
+    heuristic: "Keep the plan long axis east-west where the plot allows."
+    rationale: "Shortens the exposed east and west faces and makes shading easier."
+    source: "DOE / NREL passive solar guidance"
+    reference: "Passive Solar Design Strategies: Guidelines for Home Builders"
+    applies_to: "temperate and cold climates; adapt in tropics"
+    engine_status: needs_metric
+    engine_link: null
+    verify: [" facade orientation"]
+
+  - id: H004
+    category: orientation_and_form
+    heuristic: "Use one compact service core on a small infill plot."
+    rationale: "Reduces pipe runs, circulation and heat gain while keeping the plan legible."
+    source: "BuildingGreen - Future-Proofing Checklist"
+    reference: "https://www.buildinggreen.com/feature/future-proofing-your-building-designing-flexibility-and-adaptive-reuse/checklist/1"
+    applies_to: "small residential plots"
+    engine_status: active
+    engine_link: O07
+    verify: []
+
+  - id: H005
+    category: orientation_and_form
+    heuristic: "Prefer simple rectangular massing before adding corners."
+    rationale: "Each extra corner adds wall, roof and structure; complexity must buy a clear benefit."
+    source: "YourHome / BRANZ compact-form guidance"
+    reference: "YourHome - Choosing and using a site"
+    applies_to: "small houses"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["client spatial brief"]
+
+  - id: H006
+    category: orientation_and_form
+    heuristic: "Align a new street edge with the adjoining built frontage unless a measured reason says otherwise."
+    rationale: "Maintains the established grain and avoids an arbitrary setback reading."
+    source: "Urban infill design practice"
+    reference: "Context massing from Open Buildings v3"
+    applies_to: "infill plots"
+    engine_status: active
+    engine_link: O06
+    verify: ["adjoining frontage alignment on site"]
+
+  - id: H007
+    category: daylight
+    heuristic: "Usable daylight reaches about 2 to 2.5 times the window head height above the floor."
+    rationale: "Raise the window head before widening the window when lighting a deep room."
+    source: "Essex Design Guide; McD BERL daylight rule"
+    reference: "https://mcdberl.com/rule-of-thumb-for-daylight-an-insight-into-natural-lighting-in-rooms/"
+    applies_to: "side-lit rooms"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["window head height", "task-plane height"]
+
+  - id: H008
+    category: daylight
+    heuristic: "Maximum daylit depth = 2.5 x (lintel height - task height)."
+    rationale: "A more precise version of the daylight thumb rule for task areas."
+    source: "McD BERL"
+    reference: "https://mcdberl.com/rule-of-thumb-for-daylight-an-insight-into-natural-lighting-in-rooms/"
+    applies_to: "task areas"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["actual room depth"]
+
+  - id: H009
+    category: daylight
+    heuristic: "Tall narrow windows distribute light more evenly than wide low windows."
+    rationale: "Increases penetration depth without creating a wide glare aperture."
+    source: "Essex Design Guide; window-to-floor practice"
+    reference: "Essex Design Guide, layout chapter"
+    applies_to: "habitable rooms"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["glare check"]
+
+  - id: H010
+    category: daylight
+    heuristic: "Put habitable rooms on the least obstructed facades and move stairs, storage and wet rooms to the darker core."
+    rationale: "Uses daylight where it is valuable and buffers rooms that need less light."
+    source: "YourHome - Orientation; Essex Design Guide"
+    reference: "https://www.yourhome.gov.au/passive-design/orientation"
+    applies_to: "all residential plans"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["room schedule"]
+
+  - id: H011
+    category: daylight
+    heuristic: "Use laundries, bathrooms and garages as buffers on the harshest side of the plan."
+    rationale: "Low-occupancy rooms can absorb heat and privacy exposure."
+    source: "YourHome - Orientation"
+    reference: "https://www.yourhome.gov.au/passive-design/orientation"
+    applies_to: "hot west or east edges"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["service-room adjacency"]
+
+  - id: H012
+    category: daylight
+    heuristic: "A horizontal light shelf around 1:1.5 of window height can push light deeper into a room."
+    rationale: "Reflects high light onto the ceiling while shading the lower glass."
+    source: "Climate-resilient design guidance"
+    reference: "Secondary design guidance; confirm by daylight study"
+    applies_to: "deep side-lit rooms"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["daylight modelling"]
+
+  - id: H013
+    category: daylight
+    heuristic: "Use a light ceiling and lighter opposite wall to extend daylight; keep the floor darker to reduce glare."
+    rationale: "Surface reflectance materially changes perceived daylit depth."
+    source: "Essex Design Guide; daylight reflectance practice"
+    reference: "Essex Design Guide, layout chapter"
+    applies_to: "all rooms"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["interior finish schedule"]
+
+  - id: H014
+    category: daylight
+    heuristic: "Private open space should receive sun for part of the day."
+    rationale: "A permanently shaded terrace or garden is rarely used."
+    source: "BRE BR209"
+    reference: "BRE BR209 sunlight to gardens"
+    applies_to: "private open space"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["two-hour sun test where adopted"]
+
+  - id: H015
+    category: ventilation
+    heuristic: "Single-sided room depth should not exceed about 2.5 times room height."
+    rationale: "Beyond this, stale air and uneven comfort are likely."
+    source: "Essex Design Guide"
+    reference: "Essex Design Guide, layout chapter"
+    applies_to: "naturally ventilated rooms"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["room depth"]
+
+  - id: H016
+    category: ventilation
+    heuristic: "Cross-ventilated room depth should not exceed about 5 times room height."
+    rationale: "Opposing openings can ventilate a deeper plan, but only if the path is unobstructed."
+    source: "Essex Design Guide"
+    reference: "Essex Design Guide, layout chapter"
+    applies_to: "dual-aspect rooms"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["opening positions", "internal obstructions"]
+
+  - id: H017
+    category: ventilation
+    heuristic: "Pair a low inlet with a high outlet on the opposite side to use stack effect."
+    rationale: "Warm air rises and leaves high; cooler air is drawn in low."
+    source: "YourHome - Ventilation"
+    reference: "https://www.yourhome.gov.au/passive-design/ventilation"
+    applies_to: "calm or warm climates"
+    engine_status: active
+    engine_link: O04, O15
+    verify: ["stack-effect check"]
+
+  - id: H018
+    category: ventilation
+    heuristic: "Provide roughly 10 percent openable area as an early sizing check for natural ventilation."
+    rationale: "A safe planning floor before detailed airflow calculation."
+    source: "Residential ventilation practice"
+    reference: "Secondary guidance; confirm by local code"
+    applies_to: "habitable rooms"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["local ventilation code"]
+
+  - id: H019
+    category: ventilation
+    heuristic: "Casement and louvre openings capture breeze better than sliders."
+    rationale: "Openable geometry affects effective area and directional capture."
+    source: "YourHome - Ventilation"
+    reference: "https://www.yourhome.gov.au/passive-design/ventilation"
+    applies_to: "breeze-driven designs"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["window specification"]
+
+  - id: H020
+    category: ventilation
+    heuristic: "Do not assume breeze alone when calm hours are frequent; combine fans with night purge."
+    rationale: "Wind statistics can overstate perceived comfort."
+    source: "YourHome - Ventilation"
+    reference: "https://www.yourhome.gov.au/passive-design/ventilation"
+    applies_to: "calm climates"
+    engine_status: active
+    engine_link: G11, O15
+    verify: ["on-site observation"]
+
+  - id: H021
+    category: ventilation
+    heuristic: "A courtyard should be at least about twice the average building height to support daylight and air movement."
+    rationale: "Narrow courts behave as light wells rather than outdoor rooms."
+    source: "Climate-resilient design guidance"
+    reference: "Secondary design guidance; confirm by study"
+    applies_to: "courtyard houses"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["sky-view check"]
+
+  - id: H022
+    category: thermal_and_envelope
+    heuristic: "Shade east and west glass with vertical fins or deep reveals before adding mechanical cooling."
+    rationale: "Low-angle sun is the most difficult load to remove after the fact."
+    source: "YourHome - Orientation; DOE/NREL passive solar"
+    reference: "https://www.yourhome.gov.au/passive-design/orientation"
+    applies_to: "hot climates"
+    engine_status: active
+    engine_link: O05, O10
+    verify: ["shadow study"]
+
+  - id: H023
+    category: thermal_and_envelope
+    heuristic: "As an early eave check, depth around one-third of window height can meaningfully cut high summer sun."
+    rationale: "Simple starting point before sun-angle geometry."
+    source: "Sustainable design guidance"
+    reference: "Secondary guidance; confirm by sun-path"
+    applies_to: "equator-facing windows"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["sun-path calculation"]
+
+  - id: H024
+    category: thermal_and_envelope
+    heuristic: "Vertical fins on east and west facades are commonly spaced about 2 to 4 times fin width."
+    rationale: "Gives shallow shading without eliminating daylight."
+    source: "Climate-resilient design guidance"
+    reference: "Secondary design guidance; confirm by study"
+    applies_to: "east and west facades"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["fin spacing study"]
+
+  - id: H025
+    category: thermal_and_envelope
+    heuristic: "In heating climates, sun-tempered direct-gain glass is often 5 to 7 percent of floor area; higher direct-gain ratios need thermal mass."
+    rationale: "Prevents winter-solar strategy from becoming summer overheating."
+    source: "DOE / NREL Passive Solar Design Strategies"
+    reference: "Passive Solar Design Strategies: Guidelines for Home Builders"
+    applies_to: "heating-dominated climates"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["energy model"]
+
+  - id: H026
+    category: thermal_and_envelope
+    heuristic: "Exposed thermal mass works best when about 100 mm thick and reachable by winter sun."
+    rationale: "Surface area and exposure matter more than nominal mass."
+    source: "DOE / NREL passive solar guidance"
+    reference: "Passive Solar Design Strategies: Guidelines for Home Builders"
+    applies_to: "direct-gain designs"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["thermal-mass schedule"]
+
+  - id: H027
+    category: thermal_and_envelope
+    heuristic: "Cool roofs in hot climates often target high reflectance, around albedo 0.6 or more."
+    rationale: "Reduces roof surface temperature and cooling load."
+    source: "Cool roof guidance"
+    reference: "Secondary guidance; confirm by local code"
+    applies_to: "hot climates"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["roof specification"]
+
+  - id: H028
+    category: thermal_and_envelope
+    heuristic: "Avoid valley and box gutters; prefer simple roof planes with external-bracket gutters."
+    rationale: "Complex gutters trap debris and leak, especially in heavy rain."
+    source: "Victorian Government - Siting and general design"
+    reference: "http://vic.gov.au/node/34739"
+    applies_to: "all roofs"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["roof drainage detail"]
+
+  - id: H029
+    category: water_and_site
+    heuristic: "Fall ground away from the foundation, commonly at least 5 percent over the first 1.5 to 3 m."
+    rationale: "Surface grading is the first defence against water entry."
+    source: "Canada.ca / City of Saskatoon drainage guidance"
+    reference: "Foundation drainage guidance"
+    applies_to: "free-draining sites"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["site level survey", "soil permeability"]
+
+  - id: H030
+    category: water_and_site
+    heuristic: "Extend downspouts at least about 2 m from the foundation onto permeable ground."
+    rationale: "Concentrated roof discharge at the footing causes saturation."
+    source: "Canada.ca / City of Saskatoon drainage guidance"
+    reference: "Foundation drainage guidance"
+    applies_to: "all houses"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["roof drainage layout"]
+
+  - id: H031
+    category: water_and_site
+    heuristic: "Grass swales are commonly graded around 2 percent; hard surfaces can use about 1 percent."
+    rationale: "Keeps water moving without eroding the channel."
+    source: "City of Saskatoon drainage guidance"
+    reference: "Surface drainage guidance"
+    applies_to: "site drainage"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["drainage survey"]
+
+  - id: H032
+    category: water_and_site
+    heuristic: "Place rain gardens at least about 3 m from the house and within reach of the downspout."
+    rationale: "Protects the foundation while keeping runoff near source."
+    source: "SuDS / rain-garden practice"
+    reference: "Secondary guidance; confirm by local code"
+    applies_to: "permeable soils"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["infiltration test"]
+
+  - id: H033
+    category: water_and_site
+    heuristic: "A rough rain-garden sizing check is roof catchment area divided by about 6."
+    rationale: "Holds roughly 25 mm of roof runoff in a 150 mm deep garden."
+    source: "Rain-garden design guidance"
+    reference: "Secondary guidance; confirm by calculation"
+    applies_to: "small residential roofs"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["rainfall and soil calculation"]
+
+  - id: H034
+    category: water_and_site
+    heuristic: "Treat any basement as tanked with a sump and non-return valve until water table is measured."
+    rationale: "Basements are a water-table problem before they are a space problem."
+    source: "Below-ground construction practice"
+    reference: "General waterproofing practice"
+    applies_to: "basements"
+    engine_status: active
+    engine_link: water_move in engine output
+    verify: ["static water level"]
+
+  - id: H035
+    category: water_and_site
+    heuristic: "Keep the lowest rear corner free of critical plant until levels and flood datum are confirmed."
+    rationale: "Low points are where water and service failure coincide."
+    source: "Site drainage practice"
+    reference: "General design-review practice"
+    applies_to: "sloping or low plots"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["site level book"]
+
+  - id: H036
+    category: planning_and_circulation
+    heuristic: "Group wet rooms and stack plumbing vertically."
+    rationale: "Shortens pipe runs, cuts cost and keeps service zones legible."
+    source: "BuildingGreen - Future-Proofing Checklist"
+    reference: "https://www.buildinggreen.com/feature/future-proofing-your-building-designing-flexibility-and-adaptive-reuse/checklist/1"
+    applies_to: "all dwellings"
+    engine_status: active
+    engine_link: O07
+    verify: []
+
+  - id: H037
+    category: planning_and_circulation
+    heuristic: "Keep circulation short; if a corridor is needed, give it a second use."
+    rationale: "A 10 m by 1.1 m corridor consumes roughly a bedroom of floor area."
+    source: "Small-house planning practice"
+    reference: "Secondary guidance"
+    applies_to: "compact homes"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["floor-area schedule"]
+
+  - id: H038
+    category: planning_and_circulation
+    heuristic: "Separate noisy living and kitchen zones from quiet bedrooms."
+    rationale: "Reduces conflict without adding walls or mechanical systems."
+    source: "Residential planning practice"
+    reference: "General design-review practice"
+    applies_to: "all dwellings"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["room adjacency study"]
+
+  - id: H039
+    category: planning_and_circulation
+    heuristic: "Prefer four corners and one roof plane unless a courtyard or privacy gain justifies more."
+    rationale: "Reduces structure, roof junctions and maintenance."
+    source: "BRANZ compact-form guidance"
+    reference: "Secondary guidance"
+    applies_to: "small houses"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["cost and brief check"]
+
+  - id: H040
+    category: planning_and_circulation
+    heuristic: "Use right angles where future modification is likely."
+    rationale: "Rectangles are easier to alter and extend than complex geometry."
+    source: "BuildingGreen - Future-Proofing Checklist"
+    reference: "https://www.buildinggreen.com/feature/future-proofing-your-building-designing-flexibility-and-adaptive-reuse/checklist/1"
+    applies_to: "adaptable homes"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["future-extension plan"]
+
+  - id: H041
+    category: planning_and_circulation
+    heuristic: "Slightly higher ceilings improve daylight and make service changes easier."
+    rationale: "Gives more volume for high outlets, fans and future routing."
+    source: "BuildingGreen - Future-Proofing Checklist"
+    reference: "https://www.buildinggreen.com/feature/future-proofing-your-building-designing-flexibility-and-adaptive-reuse/checklist/1"
+    applies_to: "new-build homes"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["section design"]
+
+  - id: H042
+    category: privacy_and_outdoor
+    heuristic: "Facing habitable-room windows are often separated by about 21 m in UK guidance; blank walls about 12 m."
+    rationale: "Useful as a privacy check, but local values vary widely and are not local statutory rules."
+    source: "UK residential privacy SPDs"
+    reference: "Bristol / Kingston residential design SPDs"
+    applies_to: "detached and semi-detached housing"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["local authority guidance"]
+
+  - id: H043
+    category: privacy_and_outdoor
+    heuristic: "Where flank privacy is tight, use high-level or obscure glazing instead of blanket screening."
+    rationale: "Preserves daylight while limiting direct overlooking."
+    source: "UK residential privacy SPDs"
+    reference: "Local planning guidance"
+    applies_to: "close flank boundaries"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["neighbour window positions"]
+
+  - id: H044
+    category: privacy_and_outdoor
+    heuristic: "Provide a private outdoor zone at least about 3 m deep where the plot allows."
+    rationale: "A strip narrower than this rarely works as a sitting or planting area."
+    source: "UK residential outdoor-space guidance"
+    reference: "Local planning guidance"
+    applies_to: "residential plots"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["landscape plan"]
+
+  - id: H045
+    category: privacy_and_outdoor
+    heuristic: "Screen private open space from upper-floor neighbours with an overhead layer as well as a fence."
+    rationale: "A 1.8 m fence does not block second-floor overlooking."
+    source: "Residential privacy practice"
+    reference: "General design-review practice"
+    applies_to: "two-storey neighbours"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["neighbour storeys and windows"]
+
+  - id: H046
+    category: privacy_and_outdoor
+    heuristic: "Orient private open space away from direct neighbour sightlines and toward available sun."
+    rationale: "Privacy and sunlight should be solved together in plan."
+    source: "BRE BR209; residential design practice"
+    reference: "BRE BR209 sunlight to gardens"
+    applies_to: "all plots"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["site sightlines"]
+
+  - id: H047
+    category: adaptability
+    heuristic: "Internal doors should allow about 820 mm clear opening where adaptable use is intended."
+    rationale: "A common liveable-housing starting point."
+    source: "YourHome - Liveable and adaptable home"
+    reference: "https://www.yourhome.gov.au/live-adapt/liveable-adaptable-home"
+    applies_to: "adaptable dwellings"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["local accessibility code"]
+
+  - id: H048
+    category: adaptability
+    heuristic: "Passageways should be about 1000 mm wide where wheelchair access is intended."
+    rationale: "Supports independent movement through the home."
+    source: "YourHome - Liveable and adaptable home"
+    reference: "https://www.yourhome.gov.au/live-adapt/liveable-adaptable-home"
+    applies_to: "adaptable dwellings"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["local accessibility code"]
+
+  - id: H049
+    category: adaptability
+    heuristic: "A living space should allow about a 2250 mm diameter wheelchair circulation circle."
+    rationale: "Prevents a nominally accessible room from being unusable."
+    source: "YourHome - Liveable and adaptable home"
+    reference: "https://www.yourhome.gov.au/live-adapt/liveable-adaptable-home"
+    applies_to: "adaptable dwellings"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["furniture layout test"]
+
+  - id: H050
+    category: adaptability
+    heuristic: "Provide a toilet and a bedroom or convertible bedroom at entry level."
+    rationale: "Allows the home to work during temporary or permanent mobility change."
+    source: "YourHome - Liveable and adaptable home"
+    reference: "https://www.yourhome.gov.au/live-adapt/liveable-adaptable-home"
+    applies_to: "multilevel homes"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["client household brief"]
+
+  - id: H051
+    category: adaptability
+    heuristic: "Reinforce wet-area walls, commonly with 12 mm structural plywood, for later grab rails."
+    rationale: "Cheap at construction, disruptive later."
+    source: "YourHome - Liveable and adaptable home"
+    reference: "https://www.yourhome.gov.au/live-adapt/liveable-adaptable-home"
+    applies_to: "bathrooms and toilets"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["local building code"]
+
+  - id: H052
+    category: adaptability
+    heuristic: "Use non-load-bearing partitions where future reconfiguration is likely."
+    rationale: "Allows rooms to change without structural work."
+    source: "BuildingGreen - Future-Proofing Checklist"
+    reference: "https://www.buildinggreen.com/feature/future-proofing-your-building-designing-flexibility-and-adaptive-reuse/checklist/1"
+    applies_to: "new-build homes"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["structural plan"]
+
+  - id: H053
+    category: context
+    heuristic: "Read the plot as infill and respond to the established street rhythm."
+    rationale: "A single plot rarely justifies a completely isolated gestural object."
+    source: "Context massing practice"
+    reference: "Open Buildings v3 context analysis"
+    applies_to: "urban infill"
+    engine_status: active
+    engine_link: O06
+    verify: ["adjoining frontage alignment on site"]
+
+  - id: H054
+    category: context
+    heuristic: "Preserve at least one realistic expansion or adaptation position on the site."
+    rationale: "Small plots are easier to adapt if the first move is planned."
+    source: "BuildingGreen - Future-Proofing Checklist"
+    reference: "https://www.buildinggreen.com/feature/future-proofing-your-building-designing-flexibility-and-adaptive-reuse/checklist/1"
+    applies_to: "long-term ownership"
+    engine_status: needs_metric
+    engine_link: null
+    verify: ["client expansion brief"]
+
+  - id: H055
+    category: context
+    heuristic: "Keep a record of buried services and structural locations for future adaptation."
+    rationale: "Avoids destructive investigation later."
+    source: "BuildingGreen - Future-Proofing Checklist"
+    reference: "https://www.buildinggreen.com/feature/future-proofing-your-building-designing-flexibility-and-adaptive-reuse/checklist/1"
+    applies_to: "all buildings"
+    engine_status: research_candidate
+    engine_link: null
+    verify: ["as-built record"]
+
+  - id: H056
+    category: process
+    heuristic: "Every heuristic should name one verification action before it becomes a design decision."
+    rationale: "Keeps a growing library from becoming an untraceable opinion list."
+    source: "Engine evidence hierarchy"
+    reference: "README - Evidence hierarchy"
+    applies_to: "all entries"
+    engine_status: active
+    engine_link: G99, O99
+    verify: []
