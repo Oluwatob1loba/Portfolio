@@ -773,3 +773,38 @@ dialog.lightbox[data-zoomed="true"] .lightbox-stage{cursor:grab;}
 @media (min-width:1700px){
   html{font-size:19px;}
 }
+
+/* --- v10: phone image framing. Show the whole image, not a centre crop. --- */
+@media (max-width:640px){
+  .hero-cover,.hero-cover.hero-article{
+    min-height:0; display:block; overflow:hidden;
+  }
+  .hero-cover>img{
+    position:relative; inset:auto;
+    display:block; width:100%; height:auto;
+    object-fit:contain; transform:none;
+  }
+  .hero-shade{display:none;}
+  .hero-cover::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:112px;
+    background:linear-gradient(180deg,rgba(10,10,10,.68),rgba(10,10,10,0));
+    z-index:3; pointer-events:none;
+  }
+  .hero-cover-inner{
+    position:relative; z-index:2;
+    width:100%; max-width:none; margin:0;
+    padding:34px 18px 56px; background:#17181a;
+  }
+  .feature{display:block; min-height:0; margin-bottom:64px;}
+  .feature img{
+    position:relative; inset:auto;
+    display:block; width:100%; height:auto;
+    object-fit:contain; opacity:1;
+  }
+  .feature-copy{max-width:none; margin:0; padding:34px 18px 48px;}
+  .applied-visual{aspect-ratio:auto; padding:10px; border-radius:8px;}
+  .applied-visual img{height:auto; object-fit:contain;}
+  .work-thumb,.method-card img{
+    aspect-ratio:auto; height:auto; object-fit:contain;
+  }
+}
