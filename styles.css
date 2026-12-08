@@ -808,3 +808,45 @@ dialog.lightbox[data-zoomed="true"] .lightbox-stage{cursor:grab;}
     aspect-ratio:auto; height:auto; object-fit:contain;
   }
 }
+
+/* --- v11: phone menu sits in flow, clear of the hero image --- */
+.nav-toggle{display:none;}
+.mode-legend b{margin-right:0;}
+@media (max-width:640px){
+  .site-nav,.site-nav.over-hero,.site-nav.over-hero.is-scrolled{
+    position:sticky; top:0; z-index:60;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 18px; margin:0;
+    background:#17181a; color:#fff;
+    border-bottom:1px solid rgba(255,255,255,.16);
+  }
+  .site-nav .brand{width:auto;}
+  .site-nav.over-hero .brand a,
+  .site-nav.over-hero.is-scrolled .brand a{color:#fff;}
+  .has-js .nav-toggle{
+    display:inline-flex; flex-direction:column; justify-content:center;
+    gap:5px; width:42px; height:38px; padding:9px;
+    background:transparent; border:1px solid rgba(255,255,255,.4);
+    border-radius:6px; cursor:pointer;
+  }
+  .nav-toggle span{display:block; width:100%; height:1.5px; background:#fff;}
+  .nav-toggle:focus-visible{outline:2px solid #fff; outline-offset:2px;}
+  .has-js .site-nav .links{
+    display:none; position:absolute; top:100%; left:0; right:0;
+    flex-direction:column; gap:0; margin:0;
+    padding:6px 18px 14px; background:#17181a;
+    border-bottom:1px solid rgba(255,255,255,.16);
+  }
+  .has-js .site-nav.is-open .links{display:flex;}
+  .site-nav .links a,
+  .site-nav.over-hero .links a,
+  .site-nav.over-hero.is-scrolled .links a{
+    display:block; margin:0; padding:12px 0;
+    font-size:.95rem; color:#fff;
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .site-nav .links a:last-child{border-bottom:0;}
+  .site-nav .links a[aria-current]{color:#fff;}
+  .hero-cover::before{display:none;}
+  main.wrap{padding-top:40px;}
+}
