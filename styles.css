@@ -850,3 +850,18 @@ dialog.lightbox[data-zoomed="true"] .lightbox-stage{cursor:grab;}
   .hero-cover::before{display:none;}
   main.wrap{padding-top:40px;}
 }
+
+/* --- v12: calmer desktop hero. Phone layout is unchanged. --- */
+@media (min-width:641px){
+  .hero-cover:not(.hero-article) h1{
+    font-size:clamp(2.8rem,6vw,4rem); line-height:.96;
+    letter-spacing:-.045em;
+  }
+  .hero-cover:not(.hero-article) .hero-lede{
+    font-size:1.1rem; line-height:1.55; max-width:760px; margin-top:24px;
+  }
+  .hero-cover:not(.hero-article) .hero-eyebrow{margin-bottom:18px;}
+  .hero-cover:not(.hero-article) .hero-cover-inner{padding-bottom:88px;}
+  .site-nav.over-hero .brand{font-size:1rem;}
+  .site-nav.over-hero .links a{font-size:.9rem; margin-left:26px;}
+}
