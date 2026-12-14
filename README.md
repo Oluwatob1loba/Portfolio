@@ -6,7 +6,7 @@ The site brings together model studies, drawing sets, computational work and a
 GIS case study. The models section covers Villa Savoye, a townhouse study, and
 a pair of floor plans. The computational section collects Grasshopper
 definitions with their images and action media. The site-assessment page
-documents a twelve-sheet A2 starter kit as a working prototype, with its own
+documents a twelve-sheet A2 site assessment, with its own
 MIT licence. A current résumé is available as a PDF.
 
 Browse the sections from the homepage.
