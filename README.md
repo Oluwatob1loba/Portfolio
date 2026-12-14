@@ -2,12 +2,12 @@
 
 A working portfolio of architectural and urban design projects.
 
-The site brings together model studies, drawing sets, computational work and a
+The site brings together model studies, drawing sets, parametric studies and a
 GIS case study. The models section covers Villa Savoye, a townhouse study, and
-a pair of floor plans. The computational section collects Grasshopper
+a pair of floor plans. The Parametric Studies section collects Grasshopper
 definitions with their images and action media. The site-assessment page
-documents a twelve-sheet A2 site assessment, with its own
-MIT licence. A current résumé is available as a PDF.
+documents a twelve-sheet A2 site assessment for early-stage design discussions,
+with its own MIT licence. A current résumé is available as a PDF.
 
 Browse the sections from the homepage.
 
