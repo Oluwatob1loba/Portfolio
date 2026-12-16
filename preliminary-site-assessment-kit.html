@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preliminary Site Assessment Kit — Portfolio</title>
+<title>Preliminary Site Assessment Kit · Portfolio</title>
 <meta name="description" content="A twelve-sheet A2 assessment that helps with early-stage design discussions.">
 <link rel="canonical" href="https://oluwatob1loba.github.io/Portfolio/preliminary-site-assessment-kit.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Oluwatobiloba Ajegbemika — Portfolio">
+<meta property="og:site_name" content="Oluwatobiloba Ajegbemika · Portfolio">
 <meta property="og:url" content="https://oluwatob1loba.github.io/Portfolio/preliminary-site-assessment-kit.html">
-<meta property="og:title" content="Preliminary Site Assessment Kit — Portfolio">
+<meta property="og:title" content="Preliminary Site Assessment Kit · Portfolio">
 <meta property="og:description" content="A twelve-sheet A2 assessment that helps with early-stage design discussions. Sanitised worked example.">
 <meta property="og:image" content="https://oluwatob1loba.github.io/Portfolio/assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles-v33.css">
 </head>
 <body>
 
@@ -56,7 +56,7 @@
   </dl>
   <p class="meta">Public example: EXAMPLE RESIDENTIAL SITE</p>
 
-  <p>It works from a measured boundary and footprint, one known corner, an Open Buildings cell and a few stated decisions. The kit can be filled by hand, through the guided QGIS panel, or with an assistant on the user’s own machine. The user supplies the measurements and makes the judgement calls.</p>
+  <p>It works from a measured boundary and footprint, one known corner, an Open Buildings cell and a few stated decisions. The kit can be filled by hand, through the QGIS panel included in the kit, or with an assistant on the user’s own machine. The user supplies the measurements and makes the judgement calls.</p>
 
   <p>The set is formatted for preliminary review and can sit alongside other issue documents. It is not a survey, not an approval and not a finished design.</p>
 
@@ -64,10 +64,10 @@
     <img src="assets/preliminary-site-assessment-kit/example-contact-sheet.png"
          alt="Contact sheet of the twelve sheets in the worked preliminary site assessment"
          fetchpriority="high" width="1956" height="1984">
-    <figcaption>Sanitised worked example: twelve engine-generated A2 sheets. The project name, location and coordinate displays are withheld; the measured plot shape comes from a real example and source geometry is not published.</figcaption>
+    <figcaption>Sanitised worked example: twelve A2 sheets laid out in a three-by-four contact grid, from site location through the design response schedule. The project name, location and coordinate displays are withheld; the measured plot shape comes from a real example and source geometry is not published.</figcaption>
   </figure>
 
-  <p class="cap">The four sheets below open in the viewer for a quick look. For fine annotation, use <strong>Sharp PDF</strong> in the viewer or the sheet reader further down: the PDF keeps its text as vector, so it stays crisp at any zoom.</p>
+  <p class="cap">The four sheets below open in the viewer for a quick look. For fine annotation, use <strong>Sharp PDF</strong> in the viewer or the sheet reader further down; the source PDF keeps its text selectable.</p>
 
   <h2>What the kit produces</h2>
 
@@ -82,12 +82,12 @@
     <figure>
       <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=1"
            alt="Site Location and Context sheet from the worked assessment" loading="lazy" width="1637" height="1158">
-      <figcaption>Sheet 01 — measured plot within the Open Buildings context.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=1" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+      <figcaption>Sheet 01: the plot picked out in pink and purple within two scales of building footprints, with numbered boundary points on the detail plan and the basis and scale of assessment noted alongside.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=1" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
     </figure>
     <figure>
       <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-12-design-response-schedule.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-12-design-response-schedule-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=12"
            alt="Design Response Schedule sheet from the worked assessment" loading="lazy" width="1637" height="1158">
-      <figcaption>Sheet 12 — numbered constraints, opportunities and responses.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=12" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+      <figcaption>Sheet 12: ten numbered entries split into constraints and opportunities, each with the measured or derived finding and the design response it leads to, plus schedule notes on evidence tags and library counts.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=12" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
     </figure>
   </div>
 
@@ -100,20 +100,18 @@
     <li>The output states what was measured, what was derived, what is indicative and what is still missing.</li>
   </ol>
 
-  <p>The point is not automation. It is a clearer brief for early-stage design discussions.</p>
-
   <p>The QGIS plugin reduces the need to hand-edit YAML or involve an assistant. It collects inputs in plain language, writes the config and runs the engine inside QGIS. It is a working prototype: the real-profile GUI click-through is still the hand-off step.</p>
 
   <div class="row-2" style="--ar: 1600 / 1132">
     <figure>
       <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-07-wind-climate.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-07-wind-climate-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=7"
            alt="Wind Climate sheet with a sixteen-sector wind rose" loading="lazy" width="1637" height="1158">
-      <figcaption>Sheet 07 — wind rose from hourly Open-Meteo records.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=7" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+      <figcaption>Sheet 07: a sixteen-direction wind rose banded by speed, with the dominant south-westerly readings and calm-hour share set out beside the hourly record and a wind register.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=7" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
     </figure>
     <figure>
       <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-11-basis-and-limitations.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-11-basis-and-limitations-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=11"
            alt="Basis of Assessment and Limitations sheet listing items requiring survey" loading="lazy" width="1637" height="1158">
-      <figcaption>Sheet 11 — evidence status and items requiring survey.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=11" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+      <figcaption>Sheet 11: six evidence inputs tagged measured, derived or required, with the boundary, footprint and wind record on one side and the outstanding survey items on the other.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=11" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
     </figure>
   </div>
 
@@ -163,10 +161,10 @@
   <p>The sheets keep four kinds of statement apart:</p>
 
   <ul>
-    <li><strong>Measured</strong> — the boundary, footprint and one supplied UTM anchor.</li>
-    <li><strong>Derived</strong> — context footprints, wind statistics, contours and clearances.</li>
-    <li><strong>Indicative</strong> — hillshades and flow accumulation from a 30 m DEM.</li>
-    <li><strong>Gap</strong> — anything unmeasured, written on Sheet 11 with a verification action.</li>
+    <li><strong>Measured</strong>: the boundary, footprint and one supplied UTM anchor.</li>
+    <li><strong>Derived</strong>: context footprints, wind statistics, contours and clearances.</li>
+    <li><strong>Indicative</strong>: hillshades and flow accumulation from a 30 m DEM.</li>
+    <li><strong>Gap</strong>: anything unmeasured, written on Sheet 11 with a verification action.</li>
   </ul>
 
   <p>Ground levels can come from a supplied 3D contour DXF, be extracted from a DEM, or be recorded as <strong>GROUND LEVELS NOT SUPPLIED</strong>. The DEM extraction radius is configurable because useful contours need terrain beyond the plot. Where only a coarse DEM is available, drainage and solar sheets stay indicative; no plot-scale flood or shadow claim is made from them.</p>

@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parametric Studies — Portfolio</title>
+<title>Parametric Studies · Portfolio</title>
 <meta name="description" content="Grasshopper definitions grouped by project, with the logic and step-by-step notes for each one.">
 <link rel="canonical" href="https://oluwatob1loba.github.io/Portfolio/computational.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Oluwatobiloba Ajegbemika — Portfolio">
+<meta property="og:site_name" content="Oluwatobiloba Ajegbemika · Portfolio">
 <meta property="og:url" content="https://oluwatob1loba.github.io/Portfolio/computational.html">
-<meta property="og:title" content="Parametric Studies — Portfolio">
-<meta property="og:description" content="Grasshopper studies developed alongside the Villa Savoye and townhouse models, with videos, definition images and downloadable .gh files.">
+<meta property="og:title" content="Parametric Studies · Portfolio">
+<meta property="og:description" content="Grasshopper studies developed alongside the Villa Savoye, townhouse and as-built first-floor models, with videos, definition images and downloadable .gh files.">
 <meta property="og:image" content="https://oluwatob1loba.github.io/Portfolio/assets/computational/villa-savoye-window-railings/villa-savoye-window-railings-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles-v33.css">
 </head>
 <body>
 
@@ -41,16 +41,16 @@
     <p class="hero-eyebrow">Grasshopper · Studies</p>
     <h1>Parametric Studies</h1>
     <p class="hero-lede">Short Grasshopper studies developed alongside the models. Each entry gives the logic in a few sentences; the README in the definition folder walks through it step by step.</p>
-    <span class="hero-tag">Prototype</span>
+    <span class="hero-tag">Study</span>
   </div>
 </header>
 
 <main class="wrap" id="main">
 <article id="computational">
   <dl class="project-facts">
-    <div><dt>Definitions</dt><dd>Four Grasshopper files</dd></div>
+    <div><dt>Definitions</dt><dd>Grasshopper files with notes</dd></div>
     <div><dt>Formats</dt><dd>.gh files with README notes</dd></div>
-    <div><dt>Mode</dt><dd>Prototype</dd></div>
+    <div><dt>Mode</dt><dd>Study</dd></div>
   </dl>
   <p class="cap">Each definition includes a downloadable .gh file and README notes.</p>
 
@@ -59,26 +59,26 @@
     <a href="#villa-savoye-garage-door-panels">02 · Garage Door Panels</a>
     <a href="#pilotis-grid">03 · Pilotis Grid</a>
     <a href="#townhouse-voronoi-privacy-screen">04 · Privacy Screen</a>
+    <a href="#security-grilles">05 · Security Grilles</a>
   </nav>
 
   <div class="group">Villa Savoye</div>
 
   <section class="entry" id="villa-savoye-window-railings">
     <h2>Window Railings</h2>
-    <div class="kicker">Villa Savoye · Grasshopper</div>
 
     <video controls preload="metadata"
            poster="assets/computational/villa-savoye-window-railings/villa-savoye-window-railings-poster.jpg">
       <source src="assets/computational/villa-savoye-window-railings/villa-savoye-window-railings-action.mp4" type="video/mp4">
       Your browser does not support video.
     </video>
-    <p class="cap">Definition running.</p>
+    <p class="cap">Definition running. Points are spaced along the offset curve and previewed as red vertical balusters against the Villa Savoye model.</p>
 
     <div class="def-img">
       <figure>
         <img src="definitions/villa-savoye-window-railings/villa-savoye-window-railings-def.png"
              alt="Window railings Grasshopper definition" loading="lazy" width="1917" height="970">
-        <figcaption>Definition.</figcaption>
+        <figcaption>Definition graph. Offset Distance feeds Curve Corners, then Points and a Line set by Divis Dist, Factor and Length; Pipe Rad turns each line into a round bar.</figcaption>
       </figure>
     </div>
 
@@ -91,36 +91,35 @@
 
   <section class="entry" id="villa-savoye-garage-door-panels">
     <h2>Garage Door Panels</h2>
-    <div class="kicker">Villa Savoye · Grasshopper</div>
 
     <div class="row-3" style="--ar: 1457 / 792">
       <figure>
         <img src="assets/computational/villa-savoye-garage-door-panels/action-1.png"
-             alt="Garage door panel definition in use, first view" loading="lazy" width="1457" height="792">
-        <figcaption>Definition in use.</figcaption>
+             alt="Curved garage frontage with red division points set along it in Rhino" loading="lazy" width="1457" height="792">
+        <figcaption>Division points run along the curved garage frontage in the Rhino plan view, fixing where each panel starts and ends.</figcaption>
       </figure>
       <figure>
         <img class="fit-contain" src="assets/computational/villa-savoye-garage-door-panels/action-2.png"
-             alt="Garage door panel definition in use, second view" loading="lazy" width="1781" height="757">
-        <figcaption>Definition in use.</figcaption>
+             alt="Top viewport showing panel points and the divide, polyline and scale components" loading="lazy" width="1781" height="757">
+        <figcaption>The top viewport shows the points marked on the edge beside the definition that divides the curve, joins the points and scales the segments.</figcaption>
       </figure>
       <figure>
         <img src="assets/computational/villa-savoye-garage-door-panels/action-3.png"
-             alt="Garage door panel definition in use, third view" loading="lazy" width="1457" height="787">
-        <figcaption>Definition in use.</figcaption>
+             alt="Top viewport with the divided panel strip reduced to thin segments" loading="lazy" width="1457" height="787">
+        <figcaption>A close top view of the divided strip, where the segments read as adjacent bands before they are scaled apart to open the joints.</figcaption>
       </figure>
     </div>
 
     <div class="row-2" style="--ar: 1457 / 786">
       <figure>
         <img src="assets/computational/villa-savoye-garage-door-panels/output.png"
-             alt="Output of the garage door panel definition" loading="lazy" width="1457" height="786">
-        <figcaption>Output.</figcaption>
+             alt="Curved ground-floor frontage clad in straight vertical panels" loading="lazy" width="1457" height="786">
+        <figcaption>Panels wrap the curved ground-floor frontage, each one a straight segment with a fine joint to its neighbour.</figcaption>
       </figure>
       <figure>
         <img class="fit-contain" src="definitions/villa-savoye-garage-door-panels/villa-savoye-garage-door-panels-def.png"
              alt="Garage door panels Grasshopper definition" loading="lazy" width="1916" height="960">
-        <figcaption>Definition.</figcaption>
+        <figcaption>Definition graph. A Number Slider divides the curve into points, Polyline joins them, Recursive Segments breaks the line, and Geometry Scale pulls each panel off centre on X and Y.</figcaption>
       </figure>
     </div>
 
@@ -133,20 +132,19 @@
 
   <section class="entry" id="pilotis-grid">
     <h2>Pilotis Grid</h2>
-    <div class="kicker">Villa Savoye · Grasshopper</div>
 
     <video controls preload="metadata"
            poster="assets/computational/pilotis-grid/pilotis-grid-poster.jpg">
       <source src="assets/computational/pilotis-grid/pilotis-grid-slider.mp4" type="video/mp4">
       Your browser does not support video.
     </video>
-    <p class="cap">Definition running.</p>
+    <p class="cap">Definition running. Red columns rise from grid points around the Villa Savoye model while the spacing slider changes the bay layout.</p>
 
     <div class="def-img">
       <figure>
         <img src="definitions/pilotis-grid/pilotis-grid-def.png"
              alt="Pilotis grid Grasshopper definition" loading="lazy" width="1917" height="672">
-        <figcaption>Definition.</figcaption>
+        <figcaption>Definition graph. Rectangle extents and two spacing sliders feed a grid of points; a Cull Pattern drops those outside the footprint before each point becomes a cylinder. The purple group holds the column radius and height.</figcaption>
       </figure>
     </div>
 
@@ -163,19 +161,18 @@
 
   <section class="entry" id="townhouse-voronoi-privacy-screen">
     <h2>Privacy Screen</h2>
-    <div class="kicker">Townhouse · Grasshopper</div>
 
     <figure class="hero-fig">
       <img src="assets/computational/townhouse-voronoi-privacy-screen/action.png"
-           alt="Townhouse privacy screen definition in use in Rhino" loading="lazy" width="1786" height="847">
-      <figcaption>Definition in use.</figcaption>
+           alt="Red Voronoi cells filling the screen panel in the Rhino viewport" loading="lazy" width="1786" height="847">
+      <figcaption>The Voronoi pattern highlighted in red across a rectangular panel, with the two shrinking sliders visible in the definition beside the Rhino viewport.</figcaption>
     </figure>
 
     <div class="def-img">
       <figure>
         <img src="definitions/townhouse-voronoi-privacy-screen/townhouse-voronoi-privacy-screen-def.png"
              alt="Townhouse privacy screen Grasshopper definition" loading="lazy" width="1917" height="930">
-        <figcaption>Definition.</figcaption>
+        <figcaption>Definition graph. Count and Seed drive a Region of points; Edges to Surfaces and Centroid feed an Area transform and Extrude, with the shrink factor set on a Number Slider.</figcaption>
       </figure>
     </div>
 
@@ -185,12 +182,52 @@
        &nbsp;·&nbsp;
        <a href="https://github.com/Oluwatob1loba/Portfolio/tree/main/definitions/townhouse-voronoi-privacy-screen" target="_blank" rel="noopener noreferrer">Definition folder and notes</a></p>
   </section>
+
+  <div class="group">As-Built Study</div>
+
+  <section class="entry" id="security-grilles">
+    <h2>Security Grilles</h2>
+    <figure class="hero-fig">
+      <img src="assets/computational/security-grilles/security-grilles-still.webp"
+           alt="Two shaded grille panels with horizontal cylindrical bars inside rectangular frames" loading="lazy" width="2000" height="1068">
+      <figcaption>Shaded still. Two tall rectangular frames carry evenly spaced cylindrical bars, the round sections reading clearly against the open panels.</figcaption>
+    </figure>
+
+    <div class="def-img">
+      <figure>
+        <img src="definitions/security-grilles/security-grilles-def.webp"
+             alt="Security Grilles Grasshopper definition" loading="lazy" width="1917" height="752">
+        <figcaption>Definition graph, grouped from inputs through frame reading, spacing and points to bars. Bar Length and Pipe Radius sit in the input group; the bars are stepped lines turned into round pipes.</figcaption>
+      </figure>
+    </div>
+
+    <div class="def-img">
+      <figure>
+        <img src="assets/computational/security-grilles/security-grilles-definition-view.webp"
+             alt="Bar points and pipe components beside the Rhino viewport with two framed panels" loading="lazy" width="1851" height="771">
+        <figcaption>The point list and bar group sit beside a Rhino viewport where the pipes appear as horizontal red bars inside the two frames; the lower view checks the spacing in plan.</figcaption>
+      </figure>
+    </div>
+
+    <video controls preload="metadata"
+           poster="assets/computational/security-grilles/security-grilles-poster.jpg">
+      <source src="assets/computational/security-grilles/security-grilles-action.mp4" type="video/mp4">
+      Your browser does not support video.
+    </video>
+    <p class="cap">Definition running. Bars fill the frames as the spacing and length inputs are changed.</p>
+
+    <p>Security grilles were installed at the windows of the measured first-floor townhouse. The steel frame was modelled in Rhino; the cylindrical bars were built in Grasshopper inside the frame.</p>
+
+    <p><a href="definitions/security-grilles/security-grilles.gh" download>security-grilles.gh</a>
+       &nbsp;·&nbsp;
+       <a href="https://github.com/Oluwatob1loba/Portfolio/tree/main/definitions/security-grilles" target="_blank" rel="noopener noreferrer">Definition folder and notes</a></p>
+  </section>
 </article>
 
 <nav class="project-rail" aria-label="Project navigation">
-  <a class="rail-item" href="models/floor-plan.html">
+  <a class="rail-item" href="models/asbuilt-fstflr.html">
     <span class="rail-dir">Previous</span>
-    <strong>Floor Plans</strong>
+    <strong>As-Built Study</strong>
   </a>
   <a class="rail-index" href="index.html">Index</a>
   <a class="rail-item rail-next" href="preliminary-site-assessment-kit.html">

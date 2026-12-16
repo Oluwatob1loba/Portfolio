@@ -902,3 +902,230 @@ dialog.lightbox[data-zoomed="true"] .lightbox-stage{cursor:grab;}
     font-size:.92rem; line-height:1.45; margin-top:16px;
   }
 }
+
+/* --- v16/v17: restore desktop homepage reading scale. Phone is untouched. --- */
+@media (min-width:641px){
+  .hero-cover:not(.hero-article) h1{
+    font-size:clamp(3.1rem,6.4vw,5.2rem); line-height:1;
+    letter-spacing:-.045em; max-width:1050px;
+  }
+  .hero-cover:not(.hero-article) .hero-lede{
+    font-size:1.4rem; line-height:1.5; max-width:860px; margin-top:26px;
+  }
+  .hero-cover:not(.hero-article) .hero-contact{font-size:.9rem; margin-top:22px;}
+  .hero-cover:not(.hero-article) .btn{font-size:1rem; padding:14px 24px;}
+}
+
+/* --- v18: one fluid system for the homepage. Article pages and phone (<=640px) are untouched. --- */
+@media (min-width:641px){
+  body.home{--home-gutter:clamp(20px,4vw,120px);}
+  body.home .wrap,
+  body.home .hero-cover-inner,
+  body.home .feature-copy{
+    width:100%; max-width:none; margin:0 auto;
+    padding-left:var(--home-gutter); padding-right:var(--home-gutter);
+  }
+  body.home .site-nav.over-hero,
+  body.home .site-nav.over-hero.is-scrolled{
+    padding-left:var(--home-gutter); padding-right:var(--home-gutter);
+  }
+  body.home .applied-band{
+    padding-left:var(--home-gutter); padding-right:var(--home-gutter);
+  }
+
+  body.home .hero-cover h1{
+    font-size:clamp(3.1rem,6.4vw,5.4rem);
+    max-width:min(100%,1180px);
+  }
+  body.home .hero-cover .hero-lede{
+    font-size:clamp(1.35rem,1.55vw,1.85rem);
+    max-width:min(100%,940px); margin-top:clamp(22px,2.2vw,34px);
+  }
+  body.home .hero-cover .hero-contact{
+    font-size:clamp(1rem,1.15vw,1.3rem); color:rgba(255,255,255,.82);
+    margin-top:clamp(18px,1.8vw,26px);
+  }
+  body.home .hero-cover .btn{
+    font-size:clamp(1rem,1.1vw,1.2rem);
+    padding:clamp(13px,1.3vw,17px) clamp(20px,2vw,30px);
+  }
+  body.home .site-nav.over-hero .brand a{font-size:clamp(1rem,1.1vw,1.2rem);}
+  body.home .site-nav.over-hero .links a{
+    font-size:clamp(.95rem,1.05vw,1.15rem);
+    margin-left:clamp(18px,2vw,34px);
+  }
+  body.home .site-footer .footer-name,
+  body.home .site-footer p,
+  body.home .site-footer .footer-links{
+    font-size:clamp(1rem,1.1vw,1.2rem);
+  }
+  body.home .site-footer p{margin-top:10px;}
+  body.home .site-footer .footer-links{gap:clamp(18px,2vw,32px);}
+
+  body.home .section-label{font-size:clamp(.8rem,.9vw,1rem);}
+  body.home .section-head p{font-size:clamp(1rem,1.15vw,1.3rem);}
+  body.home .mode-legend span{font-size:clamp(1rem,1.15vw,1.3rem);}
+  body.home .mode-legend b{font-size:1.03em;}
+  body.home .work-row{
+    grid-template-columns:clamp(48px,5vw,76px) minmax(0,1fr) auto clamp(28px,3vw,44px);
+    gap:clamp(16px,2vw,32px);
+    padding:clamp(24px,2.6vw,40px) 0;
+  }
+  body.home .work-num{font-size:clamp(.85rem,.95vw,1.1rem);}
+  body.home .work-kicker{font-size:clamp(.8rem,.9vw,1rem);}
+  body.home .work-title{font-size:clamp(1.6rem,2.1vw,2.5rem);}
+  body.home .work-desc{font-size:clamp(1.05rem,1.2vw,1.4rem); max-width:62ch;}
+  body.home .work-mode{font-size:clamp(.75rem,.85vw,.95rem);}
+  body.home .work-arrow{font-size:clamp(1.4rem,1.7vw,2rem);}
+  body.home .method-body .work-title{font-size:clamp(1.3rem,1.5vw,1.7rem);}
+  body.home .feature-copy p,
+  body.home .applied-copy p{font-size:clamp(1.05rem,1.2vw,1.4rem);}
+  body.home .feature-copy h2,
+  body.home .applied-copy h2{font-size:clamp(1.9rem,2.8vw,3.2rem);}
+}
+
+/* --- v21: one fluid scale across every page. Phone (<=640px) is untouched. --- */
+@media (min-width:641px){
+  :root{--site-gutter:clamp(20px,4vw,120px);}
+  .wrap,.hero-cover-inner,.feature-copy{
+    width:100%; max-width:none; margin:0 auto;
+    padding-left:var(--site-gutter); padding-right:var(--site-gutter);
+  }
+  .site-nav.over-hero,
+  .site-nav.over-hero.is-scrolled{
+    padding-left:var(--site-gutter); padding-right:var(--site-gutter);
+  }
+  .applied-band{
+    padding-left:var(--site-gutter); padding-right:var(--site-gutter);
+  }
+  .hero-cover h1{
+    font-size:clamp(3.1rem,6.4vw,5.4rem); line-height:1;
+    letter-spacing:-.045em; max-width:min(100%,1180px);
+  }
+  .hero-cover .hero-lede{
+    font-size:clamp(1.35rem,1.55vw,1.85rem); line-height:1.5;
+    max-width:min(100%,940px); margin-top:clamp(22px,2.2vw,34px);
+  }
+  .hero-cover .hero-contact{
+    font-size:clamp(1rem,1.15vw,1.3rem); color:rgba(255,255,255,.82);
+    margin-top:clamp(18px,1.8vw,26px);
+  }
+  .hero-cover .btn{
+    font-size:clamp(1rem,1.1vw,1.2rem);
+    padding:clamp(13px,1.3vw,17px) clamp(20px,2vw,30px);
+  }
+  .site-nav.over-hero .brand a{font-size:clamp(1rem,1.1vw,1.2rem);}
+  .site-nav.over-hero .links a{
+    font-size:clamp(.95rem,1.05vw,1.15rem);
+    margin-left:clamp(18px,2vw,34px);
+  }
+  .site-footer .footer-name,
+  .site-footer p,
+  .site-footer .footer-links{font-size:clamp(1rem,1.1vw,1.2rem);}
+  .site-footer p{margin-top:10px;}
+  .site-footer .footer-links{gap:clamp(18px,2vw,32px);}
+
+  .article-kicker,
+  .section-label{font-size:clamp(.8rem,.9vw,1rem);}
+  .section-head p{font-size:clamp(1rem,1.15vw,1.3rem);}
+  main.wrap article p,
+  main.wrap article li{font-size:clamp(1.05rem,1.2vw,1.4rem); line-height:1.6;}
+  .project-facts dt{font-size:clamp(.75rem,.85vw,.95rem);}
+  .project-facts dd{font-size:clamp(1rem,1.1vw,1.25rem);}
+  figcaption,.cap{font-size:clamp(.9rem,1vw,1.1rem); line-height:1.5;}
+  .entry h2,
+  article h2{font-size:clamp(1.5rem,1.9vw,2.2rem);}
+}
+/* --- v22: final subpage pass. Whole hero image, clear nav, looser article rhythm. Phone is untouched. --- */
+@media (min-width:641px){
+  /* article hero: whole image in flow below the fixed nav band, text in a dark panel */
+  .hero-article{
+    min-height:0; display:block; background:#17181a;
+    padding-top:88px;
+  }
+  .hero-article > img{
+    position:static; display:block; inset:auto;
+    width:100%; height:auto; max-height:none;
+    object-fit:contain; transform:none; filter:saturate(.9);
+  }
+  .hero-article .hero-shade{display:none;}
+  .hero-article .hero-cover-inner{
+    padding:44px var(--site-gutter) 64px;
+    background:#17181a;
+  }
+  /* anchors clear the fixed header */
+  .section-head[id],article [id]{scroll-margin-top:112px;}
+  .entry-index{margin:0 0 44px;}
+
+  /* give stacked subpage content room */
+  main.wrap article{padding:88px 0 104px;}
+  main.wrap article > p{margin:22px 0;}
+  figure{margin:40px 0;}
+  .hero-fig{margin:48px 0;}
+  .row-2,.row-3{margin:40px 0; gap:24px;}
+  figcaption,.cap{margin-top:12px;}
+  .entry{padding:16px 0 56px; margin-bottom:56px;}
+  .group{margin:64px 0 20px;}
+  .project-facts{margin:40px 0 56px;}
+  .project-rail{margin-top:96px;}
+
+  /* body prose a touch smaller than v21; descriptions and captions stay */
+  main.wrap article p,
+  main.wrap article li{font-size:clamp(1rem,1.1vw,1.25rem);}
+  /* keep the site-assessment prose in step with the rest */
+  #site-assessment > p,
+  #site-assessment > ul,
+  #site-assessment > ol{font-size:clamp(1rem,1.1vw,1.25rem);}
+}
+
+/* --- v31: one coherent scale for article pages. Replaces the stacked v23/v24/v27/v28/v29/v30 overrides, which repeatedly halved and then doubled the same selectors. Homepage and phone are untouched. --- */
+@media (min-width:641px){
+  /* Article hero: dark text band in place of a cropped image. */
+  .hero-article{padding-top:96px;}
+  .hero-article .hero-cover-inner{padding-top:32px; padding-bottom:28px;}
+
+  /* Article headings stay a step below the homepage heading. */
+  .hero-article h1{
+    font-size:clamp(2.4rem,4.4vw,3.7rem);
+    line-height:1.02; letter-spacing:-.035em;
+  }
+  .hero-article .hero-lede{
+    font-size:clamp(1.15rem,1.3vw,1.5rem);
+    line-height:1.5; margin-top:clamp(18px,1.8vw,26px);
+  }
+  .hero-article .hero-eyebrow{font-size:clamp(.8rem,.9vw,1rem); margin-bottom:14px;}
+  .hero-article .hero-tag{font-size:clamp(.75rem,.85vw,.95rem); margin-top:16px;}
+
+  /* Small article text follows the index label scale. */
+  .article-kicker,
+  body:not(.home) .group,
+  body:not(.home) figcaption,
+  body:not(.home) .cap,
+  body:not(.home) .project-facts dt{font-size:clamp(1rem,1.15vw,1.3rem);}
+  body:not(.home) .project-facts dd{font-size:clamp(1rem,1.1vw,1.25rem);}
+  body:not(.home) main.wrap article > p,
+  body:not(.home) main.wrap article li,
+  body:not(.home) .entry p,
+  body:not(.home) .entry li{font-size:clamp(1.05rem,1.2vw,1.4rem); line-height:1.6;}
+  body:not(.home) article h2,
+  body:not(.home) .entry h2{font-size:clamp(1.5rem,1.9vw,2.2rem);}
+  #site-assessment > p,
+  #site-assessment > ul,
+  #site-assessment > ol{font-size:clamp(1.05rem,1.2vw,1.4rem);}
+
+  /* Tight article rhythm, with the dead band below content removed. */
+  body:not(.home) main.wrap{padding-top:0;}
+  main.wrap article{padding:24px 0 48px;}
+  main.wrap article > :first-child{margin-top:0;}
+  main.wrap article > :last-child{margin-bottom:0;}
+  .project-facts{margin-top:24px;}
+  body:not(.home) .project-rail{margin-top:32px;}
+  .section-head[id],article [id]{scroll-margin-top:112px;}
+}
+
+/* --- v32: homepage hero heading follows the same moderate scale as article headings. Nothing else changes. --- */
+@media (min-width:641px){
+  body.home .hero-cover:not(.hero-article) h1{
+    font-size:clamp(2.4rem,4.4vw,3.7rem);
+  }
+}
