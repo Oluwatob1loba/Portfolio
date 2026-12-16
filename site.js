@@ -94,18 +94,22 @@
     sheetButtons.forEach(function (button) {
       button.addEventListener('click', function () {
         var number = button.getAttribute('data-sheet');
+        var num = number.length < 2 ? '0' + number : number;
         var label = button.getAttribute('data-label') || '';
-        sheetFrame.src = pdf + '?sheet=' + number + '#page=' + number;
-        sheetFrame.title = 'Preliminary site assessment sheet ' + number;
+        var doc = button.getAttribute('data-pdf') || pdf;
+        var isAtlas = button.getAttribute('data-kind') === 'atlas';
+        var name = isAtlas ? 'diagnostics page ' : 'sheet ';
+        sheetFrame.src = doc + '?sheet=' + number + '#page=' + number;
+        sheetFrame.title = 'Preliminary site assessment ' + name + num;
         sheetButtons.forEach(function (other) {
           other.setAttribute('aria-pressed', String(other === button));
         });
         if (readerCurrent) {
-          readerCurrent.textContent = 'Sheet ' + number + ' · ' + label;
+          readerCurrent.textContent = (isAtlas ? 'Diagnostics ' : 'Sheet ') + num + ' · ' + label;
         }
         if (readerOpen) {
-          readerOpen.href = pdf + '#page=' + number;
-          readerOpen.textContent = 'Open sheet ' + number + ' in a new tab';
+          readerOpen.href = doc + '#page=' + number;
+          readerOpen.textContent = 'Open ' + name + num + ' in a new tab';
         }
       });
     });
