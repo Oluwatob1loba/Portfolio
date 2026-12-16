@@ -1,4 +1,4 @@
-# Worked example — a measured residential site with machine-independent paths.
+# Worked example: a measured residential site with machine-independent paths.
 # The client name, location and figure-grid reference are withheld in this copy.
 # Every value here was measured or supplied; nothing is inferred from a design
 # brief or a statutory standard.
@@ -54,6 +54,25 @@ analysis:
   wind_start: "2015-01-01"
   wind_end: "2025-12-31"
   wind_timezone: "Etc/UTC"       # replace with the site's IANA timezone
+  # Optional overrides for the geospatial diagnostics (terrain, solar, viewshed,
+  # morphology, uncertainty). Every key is optional; omit the block to accept
+  # the defaults shown here.
+  geo:
+    enabled: true
+    observer_height_m: 1.6
+    scenario_building_heights_m: [3.0, 6.0, 9.0]   # context height sweep (m)
+    primary_scenario_height_m: 6.0
+    horizon_radius_m: 200.0
+    horizon_azimuth_bins: 72
+    viewshed_radius_m: 250.0
+    svf_map_window_m: 120.0
+    svf_map_resolution_m: 2.0
+    uncertainty_vertex_sigma_measured_m: 0.1
+    uncertainty_vertex_sigma_low_input_m: 0.25
+    uncertainty_dem_sigma_m: 1.0
+    mc_draws: 1000
+    seed: 42
+    timezone_offset_hours: 1.0
 
 environment:
   qgis_prefix: "C:/OSGeo4W/apps/qgis"

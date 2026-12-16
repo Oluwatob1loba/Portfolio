@@ -12,25 +12,25 @@ thread/
   tests/             reproducible checks
 ```
 
-## Thread 01 — Preliminary site assessment
+## Thread 01: Preliminary site assessment
 
 Status: baseline ready, scaffolded for guided use.
 
 Question: can a small measured input set produce a traceable preliminary assessment before design starts?
 
-Current method: YAML config, portable batch engine, rule-based design responses and A2 board sheets.
+Current method: YAML config, portable batch engine, rule-based design responses, A2 board sheets and a seven-page geospatial diagnostics atlas.
 
-## Thread 02 — General design heuristics library
+## Thread 02: General design heuristics library
 
 Status: growing.
 
-Question: what reusable, sourced architectural rules of thumb can help a designer and a client discuss a site without inventing evidence?
+Question: what reusable, sourced architectural rules of thumb can help an agent and a user discuss a site without inventing evidence?
 
 Current method: active evaluated rules plus a catalogue marked `needs_metric` and `research_candidate`.
 
-## Thread 03 — Guided QGIS workflow
+## Thread 03: Guided QGIS workflow
 
-Status: Phase 2 implemented, pending GUI hand-off in a real QGIS profile.
+Status: Phase 1 scaffold.
 
 Question: can a non-technical user collect the right inputs inside QGIS instead of editing YAML?
 

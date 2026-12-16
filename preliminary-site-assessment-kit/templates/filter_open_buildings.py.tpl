@@ -17,6 +17,7 @@ csv.field_size_limit(2**31 - 1)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = r"{{CONTEXT_CELL}}"
 PLOT = os.path.join(ROOT, "03_working", "plot_utm31_provisional.gpkg")
+ENVELOPE = os.path.join(ROOT, "06_design", "envelope.gpkg")
 OUT = os.path.join(ROOT, "03_working", "CTX_buildings.gpkg")
 
 BUFFER_M = {{CONTEXT_BUFFER_M}}
@@ -31,6 +32,11 @@ def main():
     plot_feature = plot_layer.GetNextFeature()
     plot_geom = wkt.loads(plot_feature.GetGeometryRef().ExportToWkt())
     clip_area = plot_geom.buffer(BUFFER_M, quad_segs=16)
+
+    envelope_ds = ogr.Open(ENVELOPE)
+    envelope_layer = envelope_ds.GetLayerByName("BUILDABLE")
+    footprint_feature = envelope_layer.GetNextFeature()
+    footprint_geom = wkt.loads(footprint_feature.GetGeometryRef().ExportToWkt())
 
     source_srs = osr.SpatialReference()
     source_srs.ImportFromEPSG(4326)
@@ -54,7 +60,7 @@ def main():
     ]:
         layer.CreateField(ogr.FieldDefn(name, kind))
 
-    total = prefiltered = kept = 0
+    total = prefiltered = kept = excluded = 0
     with gzip.open(SOURCE, "rt", encoding="utf-8", errors="replace", newline="") as handle:
         reader = csv.reader(handle)
         header = next(reader)
@@ -84,6 +90,17 @@ def main():
                 candidate = candidate.buffer(0)
             if candidate.is_empty or not candidate.intersects(clip_area):
                 continue
+            # Open Buildings polygons are coarse and can merge the subject plot
+            # with its own building. The measured footprint is authoritative,
+            # so a candidate that materially overlaps the plot or the footprint
+            # is not context. Same rule as geo_runner._clean_context.
+            if candidate.intersects(footprint_geom):
+                if (
+                    candidate.intersection(plot_geom).area > 2.0
+                    or candidate.intersection(footprint_geom).area > 2.0
+                ):
+                    excluded += 1
+                    continue
             clipped = candidate.intersection(clip_area)
             feature = ogr.Feature(layer.GetLayerDefn())
             feature.SetField("confidence", conf)
@@ -103,6 +120,7 @@ def main():
     out = None
     print("TOTAL ROWS:", total, flush=True)
     print("PREFILTERED:", prefiltered, flush=True)
+    print("EXCLUDED SUBJECT BLOB:", excluded, flush=True)
     print("KEPT:", kept, flush=True)
     print("WROTE:", OUT, flush=True)
 

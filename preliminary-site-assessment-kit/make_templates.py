@@ -1,6 +1,6 @@
 """One-time tool: turn the verified working scripts into config-driven templates.
 
-Run from inside the kit folder with the OSGeo4W Python. The templates contain
+Run from inside 10_engine with the OSGeo4W Python. The templates contain
 {{TOKEN}} placeholders; run.py substitutes values from site.yml.
 This file is kept in the repository so the derivation is auditable.
 """
@@ -14,7 +14,7 @@ DST = os.path.join(HERE, "templates")
 if not os.path.isdir(SRC):
     raise SystemExit(
         "make_templates.py is a provenance tool: it needs the original "
-        "03_working scripts beside this folder. It is not needed "
+        "source working scripts beside this folder. It is not needed "
         "to run the engine; the generated templates are already in templates/."
     )
 os.makedirs(DST, exist_ok=True)
@@ -33,22 +33,26 @@ APP_REUSE = (
 
 SPECS = {
     "build_taped_plot.py": [
-        ('Source: 02_raw/contours/boundary.dxf, layer A-SITE-BNDY.',
+        ('        if "A-SITE-BNDY" not in layer_name:\n            continue',
+         '        if "{{MANUAL_GEOMETRY}}" != "1" and "{{BOUNDARY_LAYER}}" not in layer_name:\n            continue'),
+        ('Source: 02_raw/contours/example_boundary.dxf, layer A-SITE-BNDY.',
          'Source: {{BOUNDARY_SOURCE_LABEL}}, layer {{BOUNDARY_LAYER}}.'),
-        ('DXF = os.path.join(ROOT, "02_raw", "contours", "boundary.dxf")',
+        ('DXF = os.path.join(ROOT, "02_raw", "contours", "example_boundary.dxf")',
          'DXF = r"{{BOUNDARY_DXF}}"'),
-        ('ANCHOR_X, ANCHOR_Y = 100000.0, 5000000.0  # user-supplied NW plot fence corner',
+        ('ANCHOR_X, ANCHOR_Y = 500000.00, 700000.00  # user-supplied NW plot fence corner',
          'ANCHOR_X, ANCHOR_Y = {{ANCHOR_E}}, {{ANCHOR_N}}  # measured NW plot fence corner'),
-        ('start = (0.0, 0.0)',
+        ('start = (1000.0000000000, 2000.0000000000)',
          'start = ({{LOCAL_ORIGIN_X}}, {{LOCAL_ORIGIN_Y}})'),
         ('/ 100.0', '/ {{UNITS_PER_M}}'),
     ],
     "build_envelope.py": [
-        ('DXF = os.path.join(ROOT, "02_raw", "contours", "boundary.dxf")',
-         'DXF = r"{{BOUNDARY_DXF}}"'),
-        ('ANCHOR_X, ANCHOR_Y = 100000.0, 5000000.0',
+        ('        if "A-SITE-BLDG" not in name:\n            continue',
+         '        if "{{MANUAL_GEOMETRY}}" != "1" and "{{FOOTPRINT_LAYER}}" not in name:\n            continue'),
+        ('DXF = os.path.join(ROOT, "02_raw", "contours", "example_boundary.dxf")',
+         'DXF = r"{{FOOTPRINT_DXF}}"'),
+        ('ANCHOR_X, ANCHOR_Y = 500000.00, 700000.00',
          'ANCHOR_X, ANCHOR_Y = {{ANCHOR_E}}, {{ANCHOR_N}}'),
-        ('PLOT_X0, PLOT_Y0 = 0.0, 0.0',
+        ('PLOT_X0, PLOT_Y0 = 1000.0000000000, 2000.0000000000',
          'PLOT_X0, PLOT_Y0 = {{LOCAL_ORIGIN_X}}, {{LOCAL_ORIGIN_Y}}'),
         ('"A-SITE-BLDG"', '"{{FOOTPRINT_LAYER}}"'),
         ('"measured footprint 7.86 x 11.36 m"', '"{{FOOTPRINT_RULE}}"'),
@@ -61,7 +65,7 @@ SPECS = {
          'SOURCE = r"{{CONTEXT_CELL}}"'),
         ('BUFFER_M = 250.0', 'BUFFER_M = {{CONTEXT_BUFFER_M}}'),
         ('MIN_CONFIDENCE = 0.75', 'MIN_CONFIDENCE = {{MIN_CONFIDENCE}}'),
-        ('LAT_CENTRE, LON_CENTRE = 0.000000, 0.000000  # from measured plot NW anchor, not the brief\'s approximate centre',
+        ('LAT_CENTRE, LON_CENTRE = 6.500000, 3.400000  # from measured plot NW anchor, not the brief\'s approximate centre',
          'LAT_CENTRE, LON_CENTRE = {{LAT_CENTRE}}, {{LON_CENTRE}}  # derived from the measured anchor'),
         ('DEG_MARGIN = 0.0032  # ~350 m at this latitude, generous prefilter',
          'DEG_MARGIN = {{DEG_MARGIN}}  # derived from the context buffer'),
@@ -69,9 +73,9 @@ SPECS = {
     "build_wind_analysis.py": [
         ('SOURCE = os.path.join(ROOT, "02_raw", "climate", "wind_hourly_2015_2025.csv")',
          'SOURCE = r"{{WIND_JSON}}"'),
-        ('"EXAMPLE RESIDENTIAL SITE  |  2015-2025 hourly wind at 10 m\\n"',
+        ('"Example Site  |  2015-2025 hourly wind at 10 m\\n"',
          '"{{SITE_NAME}}  |  {{WIND_PERIOD}} hourly wind at 10 m\\n"'),
-        ('"Grid point GRID POINT WITHHELD  |  calm (<1 km/h) excluded: "',
+        ('"Grid point 6.5000 N, 3.4000 E  |  calm (<1 km/h) excluded: "',
          '"{{WIND_GRID_DISPLAY}}  |  calm (<1 km/h) excluded: "'),
         ('    print("WROTE:", CSV_OUT, SVG_OUT, sep="\\n  ")',
          '    summary = {\n'
@@ -90,17 +94,17 @@ SPECS = {
         ('app.exitQgis()\n', ''),
     ] + list(APP_REUSE),
     "build_sheets.py": [
-        ('PCX, PCY = 100004.95, 4999999.45', 'PCX, PCY = {{MAP_CX}}, {{MAP_CY}}'),
+        ('PCX, PCY = 500004.70, 699990.80', 'PCX, PCY = {{MAP_CX}}, {{MAP_CY}}'),
         ('"PSA-{sheet[\'n\']:02d}   {sheet[\'section\']}"',
          '"{{PREFIX}}-{sheet[\'n\']:02d}   {sheet[\'section\']}"'),
         ('"PROJECT  EXAMPLE RESIDENTIAL SITE"', '"PROJECT  {{SITE_NAME}}"'),
         ('"SITE     LOCATION WITHHELD",', '"{{SITE_LINE}}",'),
-        ('"100000.0 E, 5000000.0 N",', '"{{ANCHOR_DISPLAY}}",'),
-        ('"sources": src("        contours_3d.dxf (UTM31N)"),',
+        ('"COORDINATE WITHHELD",', '"{{ANCHOR_DISPLAY}}",'),
+        ('"sources": src("        example_contours_3d.dxf (UTM31N)"),',
          '"sources": src("        {{CONTOUR_LABEL}}"),'),
     ] + list(APP_REUSE) + [('app.exitQgis()\n', '')],
     "merge_sheets.py": [
-        ('"EXAMPLE-SITE_sheets_01-12.pdf"', '"{{PREFIX}}_sheets_01-12.pdf"'),
+        ('"PSA_sheets_01-12.pdf"', '"{{PREFIX}}_sheets_01-12.pdf"'),
         ('"PSA-" in text', '"{{PREFIX}}-" in text'),
     ],
 }
@@ -125,7 +129,7 @@ with open(os.path.join(SRC, "build_constraints.py"), encoding="utf-8") as handle
     text = handle.read()
 for old, new in COMMON:
     text = text.replace(old, new)
-text = text.replace('ANCHOR_X, ANCHOR_Y = 100000.0, 5000000.0',
+text = text.replace('ANCHOR_X, ANCHOR_Y = 500000.00, 700000.00',
                     'ANCHOR_X, ANCHOR_Y = {{ANCHOR_E}}, {{ANCHOR_N}}')
 text, count = re.subn(
     r'POSITIONS = \{.*?\n\}',

@@ -1,0 +1,91 @@
+# Low-input tier: a preliminary discussion with no survey tooling.
+#
+# Everything below comes from a web map, a tape, or what the user observed.
+# No DXF, no Open Buildings cell, no DEM and no contour file are needed.
+# Wind is fetched free from Open-Meteo at the approximate map location.
+# The output is explicitly labelled unverified and is not a survey.
+
+project:
+  id: LOW-INPUT-EXAMPLE
+  name: LOW INPUT EXAMPLE SITE
+  location: LOCATION WITHHELD
+  drawing_prefix: PSA
+  issue: P01
+  status: PRELIMINARY
+  epsg: 32631
+  anchor_display: "APPROXIMATE MAP POINT"
+  wind_grid_display: "APPROXIMATE MAP GRID"
+  site_line: "SITE     LOCATION WITHHELD"
+  boundary_source_display: "MAP TRACE / TAPE - UNVERIFIED"
+  contour_source_display: "GROUND LEVELS NOT SUPPLIED"
+
+survey:
+  geometry_source: manual          # manual | dxf
+  # Approximate point read off a web map. Used only to place the drawing and
+  # fetch public wind data. Not a survey control point.
+  anchor_e: 544226.12
+  anchor_n: 718493.65
+  # Local metres. Origin at the north-west corner, south is negative.
+  # Trace the plot on a web map with its scale bar, or pace/tape the edges.
+  boundary_vertices:
+    - {x_m: 0.0, y_m: 0.0}
+    - {x_m: 10.4, y_m: 0.0}
+    - {x_m: 10.4, y_m: -2.0}
+    - {x_m: 9.0, y_m: -2.0}
+    - {x_m: 9.0, y_m: -19.6}
+    - {x_m: 0.0, y_m: -19.6}
+  # Existing building, measured by tape or scaled from the map. Four corners.
+  footprint_vertices:
+    - {x_m: 1.5, y_m: -5.8}
+    - {x_m: 9.0, y_m: -5.8}
+    - {x_m: 9.0, y_m: -17.0}
+    - {x_m: 1.5, y_m: -17.0}
+  boundary_layer: "A-SITE-BNDY"
+  footprint_layer: "A-SITE-BLDG"
+  drawing_units_per_metre: 1
+  local_origin_x: 0.0
+  local_origin_y: 0.0
+
+analysis:
+  context_cell: null               # no Open Buildings download
+  context_buffer_m: 250
+  min_confidence: 0.75
+  contour_source: none             # no DXF, no DEM, no levels invented
+  contour_dxf: null
+  dem_tif: null
+  contour_buffer_m: 60
+  contour_interval_m: 1
+  wind_json: null                  # fetched free from Open-Meteo
+  wind_start: "2015-01-01"
+  wind_end: "2025-12-31"
+  wind_timezone: "Etc/UTC"
+
+environment:
+  qgis_prefix: "C:/OSGeo4W/apps/qgis"
+  grass_bin: null
+
+field_evidence:
+  neighbour_storeys: null
+  silt_line_m: null
+  flood_level_m: null
+  borehole_water_level_m: null
+  noise_dba: null
+  tree_girth_m: null
+
+# Plain-language notes from the five senses. These are observations, not
+# measurements. They are printed on the evidence sheet as observed only.
+observations:
+  approach: "Approach from the north-west; single narrow access off the street."
+  shade: "Afternoon shade falls across the west edge from neighbouring roof."
+  drainage: "Surface water observed to run towards the rear south-east corner."
+  neighbours: "Two-storey blocks adjoining east and west; exact heights unknown."
+  noise: "Intermittent traffic noise from the north road."
+  vegetation: "One mature tree near the south-west boundary; girth not measured."
+
+outputs:
+  root: "outputs/low_input_example"
+
+rules:
+  general: "rules/general.yml"
+  heuristics: "rules/heuristics_library.yml"
+  regulatory: "rules/local_regulatory.yml"

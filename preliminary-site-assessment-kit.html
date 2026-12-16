@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preliminary Site Assessment Kit · Portfolio</title>
-<meta name="description" content="A twelve-sheet A2 assessment that helps with early-stage design discussions.">
+<meta name="description" content="A twelve-sheet A2 assessment and a seven-page A3 diagnostics atlas for early-stage design discussions.">
 <link rel="canonical" href="https://oluwatob1loba.github.io/Portfolio/preliminary-site-assessment-kit.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oluwatobiloba Ajegbemika · Portfolio">
 <meta property="og:url" content="https://oluwatob1loba.github.io/Portfolio/preliminary-site-assessment-kit.html">
 <meta property="og:title" content="Preliminary Site Assessment Kit · Portfolio">
-<meta property="og:description" content="A twelve-sheet A2 assessment that helps with early-stage design discussions. Sanitised worked example.">
+<meta property="og:description" content="A twelve-sheet A2 assessment and a seven-page A3 diagnostics atlas for early-stage design discussions. Sanitised worked example.">
 <meta property="og:image" content="https://oluwatob1loba.github.io/Portfolio/assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles-v34.css">
@@ -40,7 +40,7 @@
   <div class="hero-cover-inner">
     <p class="hero-eyebrow">Applied · GIS</p>
     <h1>Preliminary Site Assessment Kit</h1>
-    <p class="hero-lede">A working prototype for early-stage design discussions, set out across twelve A2 sheets.</p>
+    <p class="hero-lede">A working prototype for early-stage design discussions, set out across twelve A2 sheets and a seven-page diagnostics atlas.</p>
     <span class="hero-tag">Applied</span>
   </div>
 </header>
@@ -49,14 +49,14 @@
 <article id="site-assessment">
   <div class="article-kicker">Issue P01 · Preliminary review</div>
   <dl class="project-facts">
-    <div><dt>Output</dt><dd>Twelve A2 landscape sheets</dd></div>
+    <div><dt>Output</dt><dd>Twelve A2 sheets · Seven-page A3 atlas</dd></div>
     <div><dt>Resolution</dt><dd>300 dpi with selectable text</dd></div>
     <div><dt>Rules</dt><dd>41 active · 56 in catalogue</dd></div>
     <div><dt>Mode</dt><dd>Applied</dd></div>
   </dl>
   <p class="meta">Public example: EXAMPLE RESIDENTIAL SITE</p>
 
-  <p>It works from a measured boundary and footprint, one known corner, an Open Buildings cell and a few stated decisions. The kit can be filled by hand from one config file or with an assistant on the user’s own machine. The user supplies the measurements and makes the judgement calls.</p>
+  <p>It works at two levels of input. The measured tier starts from a measured boundary and footprint, one known corner, an Open Buildings cell and a few stated decisions. The low-input tier starts from a boundary traced from a map or measured with a tape, a footprint measured by hand and plain-language observations, with no special data files. The kit can be filled by hand from one config file or with an assistant on the user’s own machine. The user supplies the measurements and makes the judgement calls.</p>
 
   <p>The set is formatted for preliminary review and can sit alongside other issue documents. It is not a survey, not an approval and not a finished design.</p>
 
@@ -64,39 +64,40 @@
     <img src="assets/preliminary-site-assessment-kit/example-contact-sheet.png"
          alt="Contact sheet of the twelve sheets in the worked preliminary site assessment"
          fetchpriority="high" width="1956" height="1984">
-    <figcaption>Sanitised worked example: twelve A2 sheets laid out in a three-by-four contact grid, from site location through the design response schedule. The project name, location and coordinate displays are withheld; the measured plot shape comes from a real example and source geometry is not published.</figcaption>
+    <figcaption>Sanitised worked example: twelve A2 sheets laid out in a three-by-four contact grid, from site location through the design response schedule. Each sheet carries key-figure cards drawn from the diagnostics. The project name, location and coordinate displays are withheld; the measured plot shape comes from a real example and source geometry is not published.</figcaption>
   </figure>
 
   <p class="cap">The four sheets below open in the viewer for a quick look. For fine annotation, use <strong>Sharp PDF</strong> in the viewer or the sheet reader further down; the source PDF keeps its text selectable.</p>
 
   <h2>What the kit produces</h2>
 
-  <p>Every human input lives in one config file. <code>site.example.yml</code> carries worked values, <code>site.template.yml</code> is blank, and <code>site.yml</code> is the local working copy. <code>run.bat</code> reproduces the assessment into <code>outputs.root</code> and leaves the source workspace untouched.</p>
+  <p>Every human input lives in one config file. <code>site.example.yml</code> carries worked values, <code>site.template.yml</code> is blank, <code>site.low_input.yml</code> is a worked example with no DXF, no Open Buildings cell and no terrain file, and <code>site.yml</code> is the local working copy. <code>run.bat</code> reproduces the assessment into <code>outputs.root</code> and leaves the source workspace untouched.</p>
 
   <ul>
-    <li>Twelve A2 landscape sheets at 300 dpi with selectable text: site location and context, density and figure-ground, neighbouring development, ground levels and contours, indicative solar exposure, indicative daylight pathways, wind climate, measured building envelope, constraints, opportunities, basis of assessment and design responses.</li>
-    <li>Supporting outputs: <code>01_field/metrics.json</code>, <code>01_field/matrix.csv</code>, a QGIS project, a constraints GeoPackage, sheet previews and a sheet manifest.</li>
+    <li>Twelve A2 landscape sheets at 300 dpi with selectable text: site location and context, site density and figure-ground, neighbouring development, ground levels and contours, indicative solar exposure, indicative drainage pathways, wind climate, measured building envelope, site constraints, design opportunities, basis of assessment and limitations, and design response schedule.</li>
+    <li>A seven-page A3 diagnostics atlas: site evidence and diagnostics overview, terrain and hydrology, solar geometry and shadow potential, viewshed and sky exposure, urban morphology and wind climatology, uncertainty and sensitivity, and findings, methods and provenance.</li>
+    <li>Supporting outputs: <code>01_field/metrics.json</code>, <code>01_field/geo_metrics.json</code>, <code>01_field/matrix.csv</code>, rasters in <code>04_analysis/geo/</code>, a QGIS project, a constraints GeoPackage, sheet previews and a sheet manifest.</li>
   </ul>
 
   <div class="row-2" style="--ar: 1600 / 1132">
     <figure>
       <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=1"
            alt="Site Location and Context sheet from the worked assessment" loading="lazy" width="1637" height="1158">
-      <figcaption>Sheet 01: the plot picked out in pink and purple within two scales of building footprints, with numbered boundary points on the detail plan and the basis and scale of assessment noted alongside.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=1" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+      <figcaption>Sheet 01: the plot outlined in red with the measured footprint in dark ink, shown at district, street and plot scale, with numbered boundary points and key figures for plot area, frontage and depth.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=1" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
     </figure>
     <figure>
       <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-12-design-response-schedule.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-12-design-response-schedule-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=12"
            alt="Design Response Schedule sheet from the worked assessment" loading="lazy" width="1637" height="1158">
-      <figcaption>Sheet 12: ten numbered entries split into constraints and opportunities, each with the measured or derived finding and the design response it leads to, plus schedule notes on evidence tags and library counts.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=12" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+      <figcaption>Sheet 12: ten numbered entries, five constraints followed by five opportunities, each pairing the measured or derived finding with the design response it leads to, plus key figures and schedule notes.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=12" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
     </figure>
   </div>
 
   <h2>How the guided workflow works</h2>
 
   <ol>
-    <li>The user or designer confirms project identity, the authoritative boundary and footprint layers, one measured UTM point, the Open Buildings cell, the ground-level source, which field evidence actually exists, and the output folder.</li>
+    <li>The user or designer picks a tier. The measured tier takes an authoritative boundary and footprint, one measured UTM point, the Open Buildings cell and a ground-level source. The low-input tier takes boundary and footprint vertices traced from a map or measured with a tape, plus plain-language observations.</li>
     <li>Only supplied or derived values are entered into <code>site.yml</code>. Anything unmeasured stays <code>null</code> so it is recorded as a survey gap.</li>
-    <li>The kit is run with <code>run.bat</code>. The twelve sheets, <code>metrics.json</code> and the sheet manifest are checked.</li>
+    <li>The kit is run with <code>run.bat</code>. The twelve sheets, the diagnostics atlas, <code>metrics.json</code> and the sheet manifest are checked.</li>
     <li>The output states what was measured, what was derived, what is indicative and what is still missing.</li>
   </ol>
 
@@ -104,12 +105,12 @@
     <figure>
       <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-07-wind-climate.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-07-wind-climate-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=7"
            alt="Wind Climate sheet with a sixteen-sector wind rose" loading="lazy" width="1637" height="1158">
-      <figcaption>Sheet 07: a sixteen-direction wind rose banded by speed, with the dominant south-westerly readings and calm-hour share set out beside the hourly record and a wind register.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=7" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+      <figcaption>Sheet 07: a sixteen-sector wind rose banded by speed from 5 to 20 km/h, with the south-west prevailing direction, mean speed, p95 and calm share in the key figures, and the hourly record and wind register alongside.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=7" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
     </figure>
     <figure>
       <img class="fit-contain" src="assets/preliminary-site-assessment-kit/sheet-11-basis-and-limitations.jpg" data-full="assets/preliminary-site-assessment-kit/sheet-11-basis-and-limitations-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_output.pdf#page=11"
            alt="Basis of Assessment and Limitations sheet listing items requiring survey" loading="lazy" width="1637" height="1158">
-      <figcaption>Sheet 11: six evidence inputs tagged measured, derived or required, with the boundary, footprint and wind record on one side and the outstanding survey items on the other.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=11" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+      <figcaption>Sheet 11: six numbered evidence inputs tagged measured, derived or indicative, from the measured plot boundary and building footprint through contours, neighbouring footprints and wind record to the terrain rasters, with the items requiring verification listed alongside.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_output.pdf#page=11" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
     </figure>
   </div>
 
@@ -148,6 +149,23 @@
     <p class="cap">If the reader stays blank, <a href="preliminary-site-assessment-kit/example_output.pdf" target="_blank" rel="noopener">open the full PDF in a new tab</a> and zoom there. The text is selectable.</p>
   </section>
 
+  <h2>Geospatial diagnostics</h2>
+
+  <p>Every run also produces a seven-page A3 diagnostics atlas from the same config: site evidence and provenance, terrain and hydrology, solar geometry, viewshed and sky exposure, urban morphology and wind, uncertainty and sensitivity, and quantified findings with evidence grades and methods. Where a DEM or context layer is missing, the relevant page is an explicit gap. The twelve sheets and the atlas share one visual language, and each sheet carries four key-figure cards drawn from the diagnostics, or a GAP card with the reason where a block is unavailable.</p>
+
+  <div class="row-2" style="--ar: 1637 / 1157">
+    <figure>
+      <img class="fit-contain" src="assets/preliminary-site-assessment-kit/atlas-01-site-evidence.jpg" data-full="assets/preliminary-site-assessment-kit/atlas-01-site-evidence-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_geospatial_atlas.pdf#page=1"
+           alt="Site Evidence and Diagnostics Overview page from the geospatial diagnostics atlas" loading="lazy" width="1637" height="1157">
+      <figcaption>Atlas 01: the subject plot and measured footprint at the centre of a 250 m context map, with the evidence tier, plot area, footprint coverage, frontage and depth, context footprint count, provenance notes and a wind summary alongside.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_geospatial_atlas.pdf#page=1" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+    </figure>
+    <figure>
+      <img class="fit-contain" src="assets/preliminary-site-assessment-kit/atlas-03-solar-geometry.jpg" data-full="assets/preliminary-site-assessment-kit/atlas-03-solar-geometry-hi.jpg" data-pdf="preliminary-site-assessment-kit/example_geospatial_atlas.pdf#page=3"
+           alt="Solar Geometry and Shadow Potential page from the geospatial diagnostics atlas" loading="lazy" width="1637" height="1157">
+      <figcaption>Atlas 03: a radial sun path, four shadow snapshots, direct exposure by facade orientation, an open-plot annual direct access map and a height-scenario sweep, with assumptions noted below.<a class="enlarge-link" href="preliminary-site-assessment-kit/example_geospatial_atlas.pdf#page=3" target="_blank" rel="noopener">Sharp PDF</a></figcaption>
+    </figure>
+  </div>
+
   <h2>Design responses come from a growing library</h2>
 
   <p><code>rules/general.yml</code> is the active subset: 41 evaluated rules, each with a category, source, reference, confidence note, finding, evidence, response and verification action. <code>rules/heuristics_library.yml</code> is the wider catalogue: 56 entries across ten categories, from orientation, daylight and ventilation to water, privacy, adaptability and process. Ten are linked to active rules, thirty wait for a metric and sixteen are research candidates. The library is meant to grow as more sites are tested.</p>
@@ -160,12 +178,16 @@
 
   <ul>
     <li><strong>Measured</strong>: the boundary, footprint and one supplied UTM anchor.</li>
-    <li><strong>Derived</strong>: context footprints, wind statistics, contours and clearances.</li>
+    <li><strong>Derived</strong>: context footprints, wind statistics, contours, clearances and the diagnostics.</li>
     <li><strong>Indicative</strong>: hillshades and flow accumulation from a 30 m DEM.</li>
     <li><strong>Gap</strong>: anything unmeasured, written on Sheet 11 with a verification action.</li>
   </ul>
 
+  <p>The low-input tier has no measured layer: its boundary and footprint are map traces or tape measurements, and every sheet is labelled unverified.</p>
+
   <p>Ground levels can come from a supplied 3D contour DXF, be extracted from a DEM, or be recorded as <strong>GROUND LEVELS NOT SUPPLIED</strong>. The DEM extraction radius is configurable because useful contours need terrain beyond the plot. Where only a coarse DEM is available, drainage and solar sheets stay indicative; no plot-scale flood or shadow claim is made from them.</p>
+
+  <p>The diagnostics add a second layer of derived work: terrain and hydrology, clear-sky solar geometry, a 1 m horizon and viewshed raster, urban morphology, wind climatology and a sensitivity band from vertex and DEM error. Building heights are a labelled 6 m scenario with a 3, 6 and 9 m sweep. Clear-sky solar geometry is not an irradiance simulation, and the sensitivity band is not a confidence interval.</p>
 
   <p>The worked example assumes no field survey. Storey heights, flood levels, borehole level, noise, vegetation, absolute levels and statutory setbacks are listed for survey rather than filled in. The kit deliberately says little about aesthetics. The pack is issued for preliminary review only and is not for construction.</p>
 
@@ -173,8 +195,10 @@
 
   <div class="strip">
     <a href="preliminary-site-assessment-kit/example_output.pdf">example_output.pdf</a>
+    <a href="preliminary-site-assessment-kit/example_geospatial_atlas.pdf">example_geospatial_atlas.pdf</a>
     <a href="assets/preliminary-site-assessment-kit/example-contact-sheet.png">Contact sheet</a>
     <a href="preliminary-site-assessment-kit/site.example.yml">site.example.yml</a>
+    <a href="preliminary-site-assessment-kit/site.low_input.yml">site.low_input.yml</a>
     <a href="preliminary-site-assessment-kit/LIMITATIONS.md">LIMITATIONS.md</a>
     <a href="preliminary-site-assessment-kit/LICENSE">MIT licence</a>
   </div>

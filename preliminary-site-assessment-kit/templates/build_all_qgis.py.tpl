@@ -43,8 +43,8 @@ if context_layer.isValid():
         QgsSingleSymbolRenderer(
             QgsFillSymbol.createSimple(
                 {
-                    "color": "150,150,150,153",
-                    "outline_color": "70,70,70,255",
+                    "color": "221,216,206,255",
+                    "outline_color": "189,183,171,255",
                     "outline_width": "0.2",
                     "outline_width_unit": "MM",
                     "style": "solid",
@@ -60,8 +60,8 @@ plot_layer.setRenderer(
     QgsSingleSymbolRenderer(
         QgsFillSymbol.createSimple(
             {
-                "color": "255,0,0,70",
-                "outline_color": "0,0,0,255",
+                "color": "178,58,43,56",
+                "outline_color": "178,58,43,255",
                 "outline_width": "0.5",
                 "outline_width_unit": "MM",
                 "style": "solid",
@@ -77,11 +77,11 @@ build_layer.setRenderer(
     QgsSingleSymbolRenderer(
         QgsFillSymbol.createSimple(
             {
-                "color": "30,90,220,120",
-                "outline_color": "30,90,220,255",
+                "color": "21,24,28,150",
+                "outline_color": "21,24,28,255",
                 "outline_width": "0.4",
                 "outline_width_unit": "MM",
-                "outline_style": "dash",
+                "outline_style": "solid",
                 "style": "solid",
             }
         )
@@ -94,10 +94,10 @@ contours_layer = QgsVectorLayer(contours_path, "contours_utm31", "ogr")
 if contours_layer.isValid():
     root_rule = QgsRuleBasedRenderer.Rule(None)
     minor = QgsLineSymbol.createSimple(
-        {"line_color": "130,130,130,255", "line_width": "0.15", "line_width_unit": "MM"}
+        {"line_color": "170,165,156,255", "line_width": "0.15", "line_width_unit": "MM"}
     )
     major = QgsLineSymbol.createSimple(
-        {"line_color": "70,70,70,255", "line_width": "0.4", "line_width_unit": "MM"}
+        {"line_color": "91,87,79,255", "line_width": "0.4", "line_width_unit": "MM"}
     )
     root_rule.appendChild(QgsRuleBasedRenderer.Rule(major, label="every 5th contour", filterExp="elev % 5 = 0"))
     root_rule.appendChild(QgsRuleBasedRenderer.Rule(minor, label="other contours", filterExp="ELSE"))
@@ -135,9 +135,9 @@ if os.path.exists(flow_path):
         ramp.setColorRampItemList(
             [
                 QgsColorRampShader.ColorRampItem(0, QColor(255, 255, 255, 0)),
-                QgsColorRampShader.ColorRampItem(64, QColor(180, 220, 255, 180)),
-                QgsColorRampShader.ColorRampItem(160, QColor(60, 140, 220, 220)),
-                QgsColorRampShader.ColorRampItem(255, QColor(10, 50, 140, 255)),
+                QgsColorRampShader.ColorRampItem(64, QColor(185, 211, 200, 180)),
+                QgsColorRampShader.ColorRampItem(160, QColor(111, 165, 160, 220)),
+                QgsColorRampShader.ColorRampItem(255, QColor(47, 107, 143, 255)),
             ]
         )
         shader.setRasterShaderFunction(ramp)
@@ -262,16 +262,19 @@ ANN_X, ANN_W = cx(9), cw(3)
 PANEL_X, PANEL_W, PANEL_Y, PANEL_H = cx(9), cw(4), ry(4), rh(4)
 FOOT_RULE_Y = ry(8)
 
-# Brief palette.
-INK = QColor("#1F2224")
-MID = QColor("#6B7075")
-LIGHT = QColor("#C9CDD0")
-PAPER = QColor("#FFFFFF")
-WASH = QColor("#F4F3F1")
-ORANGE = QColor("#B5502A")   # design moves and opportunities
-BLUE = QColor("#2C6E8F")     # hydrology only
-RED = QColor("#C0392B")      # flood / hazard / constraints
-YELLOW = QColor("#E0A32E")   # sun only
+# Shared diagnostics palette: the twelve sheets and the geospatial atlas use
+# the same paper, ink, muted text, rule and accent values so the set reads as
+# one document family.
+INK = QColor("#15181C")
+MID = QColor("#5B6472")        # muted text
+LIGHT = QColor("#D5D9DF")      # rules and frames
+PAPER = QColor("#FAF8F4")      # warm page stock
+PANEL = QColor("#FFFFFF")      # map and card surfaces
+WASH = QColor("#F1EEE8")
+ORANGE = QColor("#C2642F")     # design moves and opportunities
+BLUE = QColor("#2F6B8F")       # hydrology only
+RED = QColor("#B23A2B")        # constraints and hazards (atlas accent)
+YELLOW = QColor("#C98A2E")     # sun only
 
 # Plot centre from the measured six-vertex boundary.
 PCX, PCY = {{MAP_CX}}, {{MAP_CY}}
@@ -285,9 +288,9 @@ with open(NORTH_SVG, "w", encoding="utf-8") as handle:
     handle.write(
         '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" '
         'viewBox="0 0 30 40">'
-        '<polygon points="15,2 22,28 15,22 8,28" fill="#1F2224"/>'
+        '<polygon points="15,2 22,28 15,22 8,28" fill="#15181C"/>'
         '<text x="15" y="38" text-anchor="middle" font-family="Arial" '
-        'font-size="10" font-weight="bold" fill="#1F2224">N</text></svg>'
+        'font-size="10" font-weight="bold" fill="#15181C">N</text></svg>'
     )
 
 # --------------------------------------------------------------------------
@@ -427,8 +430,11 @@ confidences = [
     for feature in L["ctx"].getFeatures()
     if feature["confidence"] is not None
 ]
-CONF_MIN, CONF_MAX = min(confidences), max(confidences)
-CONF_MEAN = sum(confidences) / len(confidences)
+if confidences:
+    CONF_MIN, CONF_MAX = min(confidences), max(confidences)
+    CONF_MEAN = sum(confidences) / len(confidences)
+else:
+    CONF_MIN = CONF_MAX = CONF_MEAN = 0.0
 
 with open(MATRIX, newline="", encoding="utf-8") as handle:
     reader = csv.DictReader(handle)
@@ -480,12 +486,16 @@ def add_label(
     mono=False,
     halign=Qt.AlignLeft,
     valign=Qt.AlignTop,
+    track=0.0,
 ):
     item = QgsLayoutItemLabel(layout)
     item.setText(text)
     fmt = QgsTextFormat()
     font = QFont(FONT_DATA if mono else FONT_HEAD, int(size) if isinstance(size, float) else size)
     font.setBold(bold)
+    if track:
+        # Letter-spaced capitals for panel headings, as on the atlas pages.
+        font.setLetterSpacing(QFont.AbsoluteSpacing, track)
     fmt.setFont(font)
     fmt.setSize(size)
     fmt.setColor(colour)
@@ -519,7 +529,12 @@ def extent_for(height_m, w_mm, h_mm, centre_x=PCX, centre_y=PCY):
     )
 
 
-def add_map(layout, keys, x, y, w, h, height_m, caption=None, background=PAPER):
+def add_map(layout, keys, x, y, w, h, height_m, caption=None, background=PANEL):
+    """Map panel as a white card on the paper stock, framed by a hairline.
+
+    Matches the atlas map panels: the default surface is the white panel
+    colour, not the warm page stock, so every map sits as a card.
+    """
     item = QgsLayoutItemMap(layout)
     item.attemptMove(QgsLayoutPoint(x, y, MM))
     item.attemptResize(QgsLayoutSize(w, h, MM))
@@ -535,7 +550,7 @@ def add_map(layout, keys, x, y, w, h, height_m, caption=None, background=PAPER):
     layout.addLayoutItem(item)
     if caption:
         add_label(
-            layout, caption, x, y + h + 3, w, 7, 7, MID, mono=True
+            layout, caption, x, y + h + 3, w, 7, 6.6, MID
         )
     return item
 
@@ -543,7 +558,7 @@ def add_map(layout, keys, x, y, w, h, height_m, caption=None, background=PAPER):
 def add_visual_notice(layout, text):
     add_rect(
         layout, VIS_X + 8, VIS_Y + VIS_H * 0.38, VIS_W - 16, 26,
-        QColor(244, 243, 241, 235), LIGHT, 0.3,
+        QColor(255, 255, 255, 235), LIGHT, 0.3,
     )
     add_label(
         layout, text, VIS_X + 8, VIS_Y + VIS_H * 0.38 + 5, VIS_W - 16, 16,
@@ -559,20 +574,23 @@ def nice_distance(scale, target_mm=42.0):
 
 def add_scale_bar(layout, scale, x=15.0, y=376.0):
     if not scale or scale <= 0:
-        add_label(layout, "NOT TO SCALE", x, y + 4, 140, 8, 7, MID, mono=True)
+        add_label(layout, "NOT TO SCALE", x, y + 4, 140, 8, 6.6, MID, mono=True)
         return
     distance, segment = nice_distance(scale)
-    add_label(layout, "0", x, y, 12, 7, 7, MID, mono=True)
-    add_label(layout, f"{distance}", x + segment - 6, y, 16, 7, 7, MID, mono=True)
-    add_label(layout, f"{distance * 2} m", x + 2 * segment - 8, y, 24, 7, 7, MID, mono=True)
+    add_label(layout, "0", x, y, 12, 7, 6.6, MID, mono=True)
+    add_label(layout, f"{distance}", x + segment - 6, y, 16, 7, 6.6, MID, mono=True)
+    add_label(layout, f"{distance * 2} m", x + 2 * segment - 8, y, 24, 7, 6.6, MID, mono=True)
     add_rect(layout, x, y + 8, segment, 3.0, INK, LIGHT, 0.2)
-    add_rect(layout, x + segment, y + 8, segment, 3.0, PAPER, LIGHT, 0.2)
+    add_rect(layout, x + segment, y + 8, segment, 3.0, PANEL, LIGHT, 0.2)
 
 
 def add_title_block(layout, sheet, scale):
-    """Formal drawing title block, identical position on every sheet."""
+    """Formal drawing title block, identical position on every sheet.
+
+    Styled as a white card on the paper stock, matching the atlas cards.
+    """
     x, y, w, h = PANEL_X, 370.0, PANEL_W, 35.0
-    add_rect(layout, x, y, w, h, WASH, LIGHT, 0.25)
+    add_rect(layout, x, y, w, h, PANEL, LIGHT, 0.25)
     scale_text = f"1:{round(scale):,} @ A2" if scale and scale > 0 else "AS NOTED / NTS"
     lines = [
         f"{{PREFIX}}-{sheet['n']:02d}   {sheet['section']}",
@@ -587,83 +605,105 @@ def add_title_block(layout, sheet, scale):
 
 
 def add_chrome(layout, sheet, scale=None):
-    """Title, annotation block, fixed furniture and footer rule.
+    """Title, annotation cards, fixed furniture and footer rule.
 
-    The page background is already white, so no full-page shape is added here:
-    layout items are drawn in insertion order and a background shape added at
-    this point would cover the visual built before add_chrome() is called.
+    Typography, rules and surfaces follow the geospatial atlas: warm paper
+    stock, white cards with a hairline frame, letter-spaced capital headings,
+    an ink rule under the header and a hairline above the footer.
+
+    The page background is set on the page item, so no full-page shape is
+    added here: layout items are drawn in insertion order and a background
+    shape added at this point would cover the visual built before
+    add_chrome() is called. The two right-hand cards are added first so the
+    labels below sit on top of them.
     """
-    accent = sheet["accent"]
+    # Right-hand cards, columns 9-12: white panels on the paper stock.
+    add_rect(layout, ANN_X - 3, 12, ANN_W + 6, 49, PANEL, LIGHT, 0.25)
+    add_rect(layout, PANEL_X - 3, 64, PANEL_W + 3, 76, PANEL, LIGHT, 0.25)
+    add_rect(layout, PANEL_X - 3, 143, PANEL_W + 3, 215, PANEL, LIGHT, 0.25)
 
-    # Formal project kicker, formal drawing title, then the brief's claim.
-    add_label(layout, BOARD_KICKER, cx(1), 15, cw(8), 7, 7, MID, mono=True)
-    add_label(layout, sheet["title"], cx(1), 24, cw(8), 20, 24, INK, bold=True)
-    add_label(layout, sheet["eyebrow"], cx(1), 46, cw(8), 8, 9, MID, mono=True)
+    # Project kicker, drawing title and the sheet's claim (atlas header).
+    add_label(layout, BOARD_KICKER, cx(1), 15, cw(8), 7, 7.5, MID, track=0.5)
+    add_label(layout, sheet["title"], cx(1), 24, cw(8), 20, 25, INK, bold=True)
+    add_label(layout, sheet["eyebrow"], cx(1), 46, cw(8), 8, 9.5, MID)
 
     # North arrow and preliminary stamp, column 12 row 1: fixed furniture.
     add_picture(layout, NORTH_SVG, cx(12), 15, CW, 32)
     add_label(
         layout, "PRELIMINARY", cx(12), 47, CW, 7, 7, RED, bold=True,
-        mono=True, halign=Qt.AlignHCenter,
+        track=0.8, halign=Qt.AlignHCenter,
     )
 
-    # Annotation block, columns 9-11 rows 1-3. Design responses are ALWAYS
-    # laterite orange, regardless of the subject accent.
-    add_label(layout, "DESIGN RESPONSE", ANN_X, 15, ANN_W, 8, 12, ORANGE, bold=True)
-    add_rect(layout, ANN_X, 24, ANN_W, 0.5, ORANGE)
+    # Design response, columns 9-11 rows 1-3. Always the warm accent,
+    # regardless of the subject accent.
+    add_label(layout, "DESIGN RESPONSE", ANN_X, 15, ANN_W, 8, 10.5, ORANGE, bold=True, track=1.0)
+    add_rect(layout, ANN_X, 24, ANN_W, 0.4, ORANGE)
     move_text = "\n".join(textwrap.wrap(sheet["move"], width=46))
     add_label(layout, move_text, ANN_X, 28, ANN_W, 36, 9, INK)
-    add_label(layout, "BASIS OF ASSESSMENT", ANN_X, 67, ANN_W, 8, 12, MID, bold=True)
-    add_rect(layout, ANN_X, 76, ANN_W, 0.5, LIGHT)
+
+    # Key figures, columns 9-12: four atlas-style metric cards.
+    add_label(layout, "KEY FIGURES", PANEL_X, 67, PANEL_W, 8, 10.5, MID, bold=True, track=1.0)
+    add_rect(layout, PANEL_X, 76, PANEL_W, 0.4, LIGHT)
+    card_w = (PANEL_W - 4.0) / 2.0
+    for index, figure in enumerate((sheet.get("figures") or [])[:4]):
+        col, row = index % 2, index // 2
+        fx = PANEL_X + col * (card_w + 4.0)
+        fy = 80 + row * 30.0
+        add_rect(layout, fx, fy, card_w, 26, PANEL, LIGHT, 0.25)
+        add_label(layout, figure["label"], fx + 3, fy + 3, card_w - 6, 5, 6.2, MID, bold=True, track=0.7)
+        add_label(layout, figure["value"], fx + 3, fy + 9.5, card_w - 6, 9, 14.5, INK, bold=True)
+        if figure.get("note"):
+            add_label(layout, figure["note"], fx + 3, fy + 19, card_w - 6, 5, 6.2, MID)
+
+    # Notes card, columns 9-12: basis of assessment, then the sheet panel.
+    add_label(layout, "BASIS OF ASSESSMENT", PANEL_X, 146, PANEL_W, 8, 10.5, MID, bold=True, track=1.0)
+    add_rect(layout, PANEL_X, 155, PANEL_W, 0.4, LIGHT)
     add_label(
         layout,
         "\n".join(sheet["evidence"]),
-        ANN_X,
-        80,
-        ANN_W,
-        78,
-        7,
+        PANEL_X,
+        159,
+        PANEL_W,
+        38,
+        7.5,
         MID,
         mono=True,
     )
-
-    # Lower panel, columns 9-12 rows 4-7, closes with the data-source note.
-    add_label(layout, sheet["panel_title"], PANEL_X, PANEL_Y, PANEL_W, 8, 12, MID, bold=True)
-    add_rect(layout, PANEL_X, PANEL_Y + 9, PANEL_W, 0.5, LIGHT)
+    add_label(layout, sheet["panel_title"], PANEL_X, 201, PANEL_W, 8, 10.5, MID, bold=True, track=1.0)
+    add_rect(layout, PANEL_X, 210, PANEL_W, 0.4, LIGHT)
     panel_text = "\n".join(sheet["panel"] + ["", "DATA SOURCES"] + sheet["sources"])
     add_label(
         layout,
         panel_text,
         PANEL_X,
-        PANEL_Y + 13,
+        214,
         PANEL_W,
-        PANEL_H - 15,
-        7,
+        140,
+        7.5,
         MID,
         mono=True,
     )
 
-    # 4 mm rule at the foot, plus a hairline under the title row.
-    add_rect(layout, cx(1), 58, cw(12), 0.4, LIGHT)
-    add_rect(layout, cx(1), FOOT_RULE_Y, cw(12), 4, accent)
+    # Ink rule under the header, hairline above the footer (atlas rules).
+    add_rect(layout, cx(1), 58, cw(12), 0.45, INK)
+    add_rect(layout, cx(1), FOOT_RULE_Y, cw(12), 0.3, LIGHT)
 
     # Fixed furniture: scale bar, sheet number, formal title block, caveat.
     add_scale_bar(layout, scale)
     add_label(
         layout,
-        f"SHEET {sheet['n']:02d} OF 12",
+        f"SHEET {sheet['n']:02d} / 12",
         247,
         386,
         100,
         10,
-        7,
-        INK,
+        8,
+        MID,
         bold=True,
-        mono=True,
         halign=Qt.AlignHCenter,
     )
     add_title_block(layout, sheet, scale)
-    add_label(layout, BOARD_CAVEAT, cx(1), 402, cw(6), 7, 7, MID, mono=True)
+    add_label(layout, BOARD_CAVEAT, cx(1), 402, cw(6), 7, 6.6, MID, track=0.2)
 
 
 def add_rows(layout, rows, y0, row_h, x=VIS_X, w=VIS_W, accent=INK):
@@ -1095,6 +1135,8 @@ for sheet in SHEETS:
     layout.setName(f"Sheet {number:02d} - {sheet['section']}")
     page = layout.pageCollection().pages()[0]
     page.setPageSize(QgsLayoutSize(PW, PH, MM))
+    page.setBackgroundEnabled(True)
+    page.setBackgroundColor(PAPER)
 
     visual = sheet["visual"]
     primary_scale = None

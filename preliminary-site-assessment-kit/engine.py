@@ -13,6 +13,16 @@ from collections import defaultdict
 
 import numpy as np
 import yaml
+
+# OGR's DXF driver reads a header template from GDAL_DATA at first use.
+# OSGeo4W ships it under apps/gdal/share/gdal, not the default share/gdal.
+_current = os.environ.get("GDAL_DATA")
+if not _current or not os.path.exists(os.path.join(_current, "header.dxf")):
+    for _candidate in ("C:/OSGeo4W/apps/gdal/share/gdal", "C:/OSGeo4W/share/gdal"):
+        if os.path.exists(os.path.join(_candidate, "header.dxf")):
+            os.environ["GDAL_DATA"] = _candidate
+            break
+
 from osgeo import gdal, ogr, osr
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
@@ -41,23 +51,47 @@ def load_config(path):
     for section in ("project", "survey", "analysis", "outputs", "rules"):
         assert section in cfg, f"site.yml is missing section: {section}"
     survey = cfg["survey"]
-    for key in ("anchor_e", "anchor_n", "boundary_dxf"):
+    for key in ("anchor_e", "anchor_n"):
         assert key in survey and survey[key] not in (None, ""), f"survey.{key} is required"
     for key, value in survey.items():
         if key.endswith("_dxf") or key.endswith("_tif") or key.endswith("_cell") or key == "wind_json":
             cfg["survey"][key] = resolve(value)
     for key, value in cfg["analysis"].items():
-        if isinstance(value, str) and ("/" in value or value.endswith((".gz", ".tif", ".dxf", ".json", ".csv"))):
+        if key in ("context_cell", "contour_dxf", "dem_tif", "wind_json") and value:
             cfg["analysis"][key] = resolve(value)
     cfg["environment"] = cfg.get("environment", {})
     cfg["field_evidence"] = cfg.get("field_evidence", {})
+    cfg["observations"] = cfg.get("observations", {}) or {}
     for key in ("root",):
         cfg["outputs"][key] = resolve(cfg["outputs"][key])
     for key in ("general", "regulatory", "heuristics"):
         if cfg["rules"].get(key):
             cfg["rules"][key] = resolve(cfg["rules"][key])
-    assert os.path.exists(cfg["survey"]["boundary_dxf"]), "boundary DXF not found"
-    assert os.path.exists(cfg["analysis"]["context_cell"]), "Open Buildings cell not found"
+
+    # Two evidence tiers. "dxf" keeps the measured survey path unchanged.
+    # "manual" builds the same geometry from vertices supplied in site.yml,
+    # traced from a web map or taken with a tape. No DXF and no Open Buildings
+    # cell are required in the manual tier.
+    mode = str(survey.get("geometry_source") or "dxf").strip().lower()
+    assert mode in ("dxf", "manual"), "survey.geometry_source must be dxf or manual"
+    survey["geometry_source"] = mode
+    if mode == "dxf":
+        assert survey.get("boundary_dxf"), "survey.boundary_dxf is required in dxf mode"
+        assert os.path.exists(survey["boundary_dxf"]), "boundary DXF not found"
+    else:
+        for key in ("boundary_vertices", "footprint_vertices"):
+            value = survey.get(key)
+            assert isinstance(value, list) and len(value) >= 3, (
+                f"survey.{key} needs at least three {{x_m, y_m}} vertices in manual mode"
+            )
+            for item in value:
+                assert isinstance(item, dict) and "x_m" in item and "y_m" in item, (
+                    f"survey.{key} vertices need x_m and y_m"
+                )
+        survey["boundary_dxf"] = None
+    assert cfg["analysis"].get("context_cell") is None or os.path.exists(
+        cfg["analysis"]["context_cell"]
+    ), "Open Buildings cell path does not exist"
 
     analysis = cfg["analysis"]
     source_mode = str(analysis.get("contour_source") or "auto").strip().lower()
@@ -120,6 +154,92 @@ def anchor_latlon(easting, northing, epsg):
     return y, x
 
 
+def ensure_low_input_inputs(cfg, root):
+    """Build DXF-shaped inputs from map/tape vertices in the manual tier.
+
+    The downstream templates were written for a DXF with two named layers.
+    Rather than fork them, this writes a minimal DXF in metre units from the
+    vertices supplied in site.yml. The method downstream is identical; only
+    the evidence label changes.
+    """
+    survey = cfg["survey"]
+    if survey["geometry_source"] != "manual":
+        survey["footprint_dxf"] = survey["boundary_dxf"]
+        return cfg
+
+    driver = ogr.GetDriverByName("DXF")
+    if driver is None:
+        raise RuntimeError("OGR DXF driver unavailable; cannot build low-input geometry")
+
+    def write_dxf(name, layer_name, lines):
+        path = os.path.join(root, "03_working", name)
+        if os.path.exists(path):
+            driver.DeleteDataSource(path)
+        ds = driver.CreateDataSource(path)
+        target = ds.CreateLayer(layer_name, None, ogr.wkbLineString)
+        for coordinates in lines:
+            line = ogr.Geometry(ogr.wkbLineString)
+            for x, y in coordinates:
+                line.AddPoint_2D(float(x), float(y))
+            feature = ogr.Feature(target.GetLayerDefn())
+            feature.SetGeometry(line)
+            target.CreateFeature(feature)
+        ds = None
+        return path
+
+    boundary_path = write_dxf(
+        "low_input_boundary.dxf", "A-SITE-BNDY",
+        [
+            [
+                (survey["boundary_vertices"][index]["x_m"], survey["boundary_vertices"][index]["y_m"]),
+                (survey["boundary_vertices"][(index + 1) % len(survey["boundary_vertices"])]["x_m"],
+                 survey["boundary_vertices"][(index + 1) % len(survey["boundary_vertices"])]["y_m"]),
+            ]
+            for index in range(len(survey["boundary_vertices"]))
+        ],
+    )
+    ring = survey["footprint_vertices"] + [survey["footprint_vertices"][0]]
+    footprint_path = write_dxf(
+        "low_input_footprint.dxf", "A-SITE-BLDG",
+        [[(item["x_m"], item["y_m"]) for item in ring]],
+    )
+
+    survey["boundary_dxf"] = boundary_path
+    survey["footprint_dxf"] = footprint_path
+    survey["boundary_layer"] = "A-SITE-BNDY"
+    survey["footprint_layer"] = "A-SITE-BLDG"
+    survey["drawing_units_per_metre"] = 1
+    survey["local_origin_x"] = 0
+    survey["local_origin_y"] = 0
+    return cfg
+
+
+def ensure_context_layer(root):
+    """Create an empty context layer when no Open Buildings cell is supplied.
+
+    Downstream steps expect the GPKG to exist. An empty layer is a stated gap,
+    not a claim that the area has no buildings.
+    """
+    path = os.path.join(root, "03_working", "CTX_buildings.gpkg")
+    if os.path.exists(path):
+        return path
+    ds = ogr.GetDriverByName("GPKG").CreateDataSource(path)
+    srs = osr.SpatialReference()
+    srs.ImportFromEPSG(32631)
+    layer = ds.CreateLayer("CTX_buildings", srs, ogr.wkbPolygon)
+    for name, kind in [
+        ("confidence", ogr.OFTReal),
+        ("area_in_meters", ogr.OFTReal),
+        ("latitude", ogr.OFTReal),
+        ("longitude", ogr.OFTReal),
+        ("full_plus_code", ogr.OFTString),
+        ("floors", ogr.OFTInteger),
+    ]:
+        layer.CreateField(ogr.FieldDefn(name, kind))
+    ds = None
+    return path
+
+
 def render(template_name, tokens, destination):
     with open(os.path.join(TEMPLATES, template_name), encoding="utf-8") as handle:
         text = handle.read()
@@ -137,6 +257,13 @@ def render(template_name, tokens, destination):
     return destination
 
 
+# Qt wrapper objects created by a generated script must outlive its namespace.
+# runpy drops the namespace on return; destroying the QGIS objects there (or at
+# the next garbage collection) faults the interpreter on Windows. Keeping the
+# namespace for the life of the process avoids the deferred destruction.
+SCRIPT_NAMESPACES = []
+
+
 def run_script(script, root, label=None):
     """Execute a generated step in-process.
 
@@ -152,7 +279,8 @@ def run_script(script, root, label=None):
     if workdir not in sys.path:
         sys.path.insert(0, workdir)
     print(f"\n=== {label or script} ===", flush=True)
-    runpy.run_path(path, run_name="__main__")
+    namespace = runpy.run_path(path, run_name="__main__")
+    SCRIPT_NAMESPACES.append(namespace)
 
 
 def build_terrain(cfg, root):
@@ -293,6 +421,10 @@ def collect_metrics(cfg, root):
     gaps = [gap_labels[key] for key, value in field.items() if value is None and key in gap_labels]
     gaps += ["ABSOLUTE SITE LEVELS", "PHONE GNSS FIX TO +/- 30 m",
              "STATUTORY SETBACK CONFIRMATION"]
+    if survey.get("geometry_source") == "manual":
+        gaps = ["BOUNDARY / FOOTPRINT FROM MAP OR TAPE, VERIFY"] + gaps
+        if not analysis.get("context_cell"):
+            gaps.append("MAPPED NEIGHBOURING FOOTPRINTS (OPEN BUILDINGS CELL)")
     if analysis["contour_source_effective"] == "none":
         gaps.append("GROUND LEVELS AND CONTOURS")
     gaps.append("FINER-RESOLUTION DEM" if dem_res is not None else "TERRAIN / DEM COVERAGE")
@@ -382,6 +514,20 @@ def collect_metrics(cfg, root):
     )
     metrics["prevailing_southwest"] = 180 <= metrics["wind_prevailing_deg"] <= 270
     metrics["neighbour_storeys"] = field.get("neighbour_storeys")
+    manual = survey.get("geometry_source") == "manual"
+    metrics["geometry_source"] = "MAP/TRACE OR TAPE" if manual else "MEASURED DXF"
+    metrics["boundary_status"] = "OBSERVED / UNVERIFIED" if manual else "MEASURED"
+    metrics["evidence_tier"] = (
+        "LOW INPUT - MAP + TAPE + OBSERVATION" if manual else "MEASURED SURVEY"
+    )
+    metrics["observation_lines"] = [
+        f"{key.replace('_', ' ').upper()}  {str(value)[:44]}"
+        for key, value in cfg["observations"].items() if value not in (None, "")
+    ][:8]
+    metrics["context_status"] = (
+        "NOT SUPPLIED - OBSERVED CONTEXT ONLY"
+        if not analysis.get("context_cell") else "DERIVED FROM OPEN BUILDINGS"
+    )
     metrics["gap_panel"] = [line[:34] for line in gaps[:10]] + ["", "None is assumed or estimated"]
 
     interval = float(analysis["contour_interval_m"])
@@ -600,9 +746,12 @@ def synthesize(cfg, metrics, root):
 
     for kind in ("constraint", "opportunity"):
         chosen = selected[kind]
-        metrics[f"{kind}_evidence"] = [short(r["finding"], 34) for r in chosen]
+        # Format the finding before shortening, otherwise raw {metric} braces
+        # leak onto the sheet panels.
+        formatted = [str(r["finding"]).format(**metrics) for r in chosen]
+        metrics[f"{kind}_evidence"] = [short(text, 34) for text in formatted]
         metrics[f"{kind}_panel"] = (
-            [f"{i:02d}  {short(r['finding'], 30)}" for i, r in enumerate(chosen, 1)]
+            [f"{i:02d}  {short(text, 30)}" for i, text in enumerate(formatted, 1)]
             + ["", "See Design Response", "Schedule."]
         )
     sources = sorted({rule.get("source", "general_design_heuristics") for rule in selected["constraint"] + selected["opportunity"]})

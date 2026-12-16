@@ -15,7 +15,7 @@ meta:
   contribution_rule: >-
     Add one entry per heuristic with a source, a clear verification action and
     an engine_status. Do not add statutory values here; those belong in
-    rules/lagos_regulatory.yml with a named instrument.
+    rules/local_regulatory.yml with a named instrument.
 
 entries:
   - id: H001

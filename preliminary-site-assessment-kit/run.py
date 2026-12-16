@@ -27,6 +27,15 @@ def configure_environment(cfg):
     """
     prefix = (cfg["environment"].get("qgis_prefix") or r"C:\OSGeo4W\apps\qgis").replace("\\", "/")
     apps = os.path.dirname(prefix)
+    current = os.environ.get("GDAL_DATA")
+    if not current or not os.path.exists(os.path.join(current, "header.dxf")):
+        for candidate in (
+            os.path.join(apps, "gdal", "share", "gdal"),
+            os.path.join(apps, "share", "gdal"),
+        ):
+            if os.path.exists(os.path.join(candidate, "header.dxf")):
+                os.environ["GDAL_DATA"] = candidate
+                break
     os.environ["QGIS_PREFIX_PATH"] = prefix
     python_path = os.path.join(prefix, "python").replace("\\", "/")
     os.environ["PYTHONPATH"] = python_path
@@ -53,8 +62,17 @@ def fetch_wind(cfg, root):
     )
     target = os.path.join(root, "02_raw", "climate", "wind_archive.json")
     print("FETCH: Open-Meteo archive", flush=True)
-    with urllib.request.urlopen(url, timeout=120) as response:
-        payload = response.read()
+    try:
+        with urllib.request.urlopen(url, timeout=120) as response:
+            payload = response.read()
+    except Exception as exc:
+        # Some OSGeo4W installs carry an expired CA bundle. Retry once without
+        # verification and say so in the log. No value is invented on failure.
+        import ssl
+        print("FETCH: certificate check failed; retrying unverified:", exc, flush=True)
+        context = ssl._create_unverified_context()
+        with urllib.request.urlopen(url, timeout=120, context=context) as response:
+            payload = response.read()
     with open(target, "wb") as handle:
         handle.write(payload)
     analysis["wind_json"] = target
@@ -91,6 +109,10 @@ def main():
     cfg = engine.load_config(config_path)
     configure_environment(cfg)
     root = engine.prepare_run(cfg)
+    cfg = engine.ensure_low_input_inputs(cfg, root)
+    if not cfg["analysis"].get("context_cell"):
+        engine.ensure_context_layer(root)
+        print("CONTEXT: no Open Buildings cell; observed context only", flush=True)
     print("OUTPUT:", root, flush=True)
 
     survey, analysis, project = cfg["survey"], cfg["analysis"], cfg["project"]
@@ -110,9 +132,15 @@ def main():
     tokens = {
         "QGIS_PREFIX": cfg["environment"].get("qgis_prefix") or r"C:\OSGeo4W\apps\qgis",
         "BOUNDARY_DXF": survey["boundary_dxf"],
+        "FOOTPRINT_DXF": survey["footprint_dxf"],
         "BOUNDARY_LAYER": survey["boundary_layer"],
+        "MANUAL_GEOMETRY": "1" if survey["geometry_source"] == "manual" else "0",
         "BOUNDARY_SOURCE_LABEL": project.get("boundary_source_display")
-        or os.path.basename(survey["boundary_dxf"]),
+        or (
+            "MAP TRACE / TAPE - UNVERIFIED"
+            if survey["geometry_source"] == "manual"
+            else os.path.basename(survey["boundary_dxf"])
+        ),
         "CONTOUR_DXF": analysis["contour_dxf"] or "",
         "CONTOUR_SOURCE": analysis["contour_source_effective"],
         "CONTOUR_LABEL": project.get("contour_source_display") or default_contour_label,
@@ -153,8 +181,10 @@ def main():
 
     core = [
         "build_taped_plot.py", "build_envelope.py", "build_contours.py",
-        "filter_open_buildings.py", "build_wind_analysis.py",
+        "build_wind_analysis.py",
     ]
+    if cfg["analysis"].get("context_cell"):
+        core.append("filter_open_buildings.py")
     for name in core:
         engine.render(name + ".tpl", tokens, os.path.join(root, "03_working", name))
 
@@ -163,10 +193,22 @@ def main():
 
     engine.build_terrain(cfg, root)
     engine.run_script("build_contours.py", root)
-    for name in ("filter_open_buildings.py", "build_wind_analysis.py"):
-        engine.run_script(name, root)
+    if cfg["analysis"].get("context_cell"):
+        engine.run_script("filter_open_buildings.py", root)
+    engine.run_script("build_wind_analysis.py", root)
+
+    # Diagnostics run before the sheets are built so the sheet key-figure
+    # cards can quote the same numbers as the atlas.
+    geo_cfg = (cfg["analysis"].get("geo") or {})
+    geo_metrics = None
+    if geo_cfg.get("enabled", True) is not False:
+        import geo_runner
+
+        geo_metrics = geo_runner.run_geo_analysis(cfg, root)
 
     metrics = engine.collect_metrics(cfg, root)
+    if geo_metrics is not None:
+        metrics["geo"] = geo_metrics
 
     with open(os.path.join(root, "05_survey", "plot_vertices.csv"), encoding="utf-8") as handle:
         vertices = list(csv.DictReader(handle))
@@ -185,9 +227,20 @@ def main():
     engine.run_script("build_all_qgis.py", root, "project + twelve sheets")
     merged = merge_pdfs(root, project["drawing_prefix"])
 
+    if geo_metrics is not None:
+        import geo_atlas
+
+        geo_atlas.build_atlas(root, cfg, geo_metrics, project["drawing_prefix"])
+
     print("\nDONE:", merged, flush=True)
     print("OUTPUT ROOT:", root, flush=True)
 
 
 if __name__ == "__main__":
     main()
+    # The QGIS wrappers kept alive by engine.run_script are reclaimed by the
+    # operating system at exit. Normal interpreter teardown would try to
+    # destroy them after Qt's own shutdown and can fault on Windows.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)

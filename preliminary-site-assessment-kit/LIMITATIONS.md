@@ -26,6 +26,16 @@ Read this before using the output for a real project.
 - Hillshades and flow accumulation are indicative only. They are not plot-scale shadow or flood studies.
 - Wind comes from an hourly archive or a supplied file. It is not an on-site anemometer record.
 
+## Diagnostics and atlas
+
+- Solar geometry uses the NOAA sun-position algorithm and clear-sky direct beam only. It ignores clouds, diffuse sky radiation, albedo and vegetation.
+- Building heights are not surveyed. The primary scenario (default 6 m) and the 3/6/9 m sweep are assumptions, labelled on every relevant page.
+- Horizon and viewshed use a 1 m surface raster of terrain plus building blocks. They do not model vegetation, moving objects or facade-level detail.
+- Terrain derivatives describe the DEM cell scale. When the DEM cell is larger than the plot, no plot-scale slope, ponding or shadow claim is made from the DEM.
+- Shadow snapshots use flat-ground projection, not terrain relief.
+- Wind is an hourly reanalysis archive, not an on-site anemometer record.
+- Monte Carlo intervals show sensitivity to stated error assumptions; they are not statistical confidence intervals about the site.
+
 ## Design suggestions
 
 - Design moves come from a growing general heuristics library.

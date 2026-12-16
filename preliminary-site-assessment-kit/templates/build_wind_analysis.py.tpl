@@ -50,7 +50,9 @@ def main():
     frequency = counts / counts.sum() * 100.0
     axes = plt.subplots(figsize=(8, 8), subplot_kw={"projection": "polar"})[1]
     theta = np.linspace(0, 2 * np.pi, SECTORS, endpoint=False)
-    colors = ["#cfe8ff", "#8ec5f5", "#4f9bdd", "#2b6cb0", "#173f6b"]
+    # Speed ramp, grid and type follow the geospatial atlas palette so the
+    # sheet chart and the atlas wind rose read as one family.
+    colors = ["#DCE6EE", "#A9C6DA", "#6E9DBF", "#3E7198", "#1E4563"]
     bottom = np.zeros(SECTORS)
     for index, color in enumerate(colors):
         axes.bar(
@@ -59,7 +61,7 @@ def main():
             width=np.deg2rad(sector_width) * 0.92,
             bottom=bottom,
             color=color,
-            edgecolor="white",
+            edgecolor="#FAF8F4",
             linewidth=0.4,
             label=BIN_LABELS[index],
         )
@@ -67,19 +69,24 @@ def main():
     axes.set_theta_zero_location("N")
     axes.set_theta_direction(-1)
     axes.set_thetagrids(np.arange(0, 360, 45), ["N", "NE", "E", "SE", "S", "SW", "W", "NW"])
+    axes.tick_params(colors="#5B6472")
     axes.set_yticks([5, 10, 15, 20])
-    axes.set_yticklabels(["5%", "10%", "15%", "20%"], fontsize=8, color="#555555")
+    axes.set_yticklabels(["5%", "10%", "15%", "20%"], fontsize=8, color="#5B6472")
     axes.set_title(
         "{{SITE_NAME}}  |  {{WIND_PERIOD}} hourly wind at 10 m\n"
         "{{WIND_GRID_DISPLAY}}  |  calm (<1 km/h) excluded: "
         f"{calm.mean() * 100:.1f}%",
         fontsize=11,
         pad=42,
+        color="#15181C",
     )
-    axes.legend(title="Speed (km/h)", loc="upper right", bbox_to_anchor=(1.22, 1.08), fontsize=8)
-    axes.grid(color="#bbbbbb", linewidth=0.5)
+    legend = axes.legend(title="Speed (km/h)", loc="upper right", bbox_to_anchor=(1.22, 1.08), fontsize=8)
+    legend.get_title().set_color("#5B6472")
+    for text in legend.get_texts():
+        text.set_color("#15181C")
+    axes.grid(color="#D5D9DF", linewidth=0.5)
     plt.tight_layout()
-    plt.savefig(SVG_OUT, format="svg", bbox_inches="tight")
+    plt.savefig(SVG_OUT, format="svg", bbox_inches="tight", transparent=True)
     plt.close()
 
     sector_totals = counts.sum(axis=1)

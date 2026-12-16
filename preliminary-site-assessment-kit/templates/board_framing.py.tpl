@@ -36,16 +36,34 @@ WATER_METHOD = (
 )
 
 BOARD_KICKER = "{{BOARD_KICKER}}"
+_TIER = M.get("evidence_tier", "MEASURED SURVEY")
+_LOW = _TIER.startswith("LOW INPUT")
 BOARD_CAVEAT = (
-    "ISSUED FOR PRELIMINARY REVIEW ONLY  /  DIMENSIONS FROM MEASURED SURVEY, "
-    "SUBJECT TO VERIFICATION  /  NOT FOR CONSTRUCTION"
+    "ISSUED FOR PRELIMINARY REVIEW ONLY  /  " + (
+        "GEOMETRY FROM MAP TRACE OR TAPE, NOT SURVEY VERIFIED"
+        if _LOW else "DIMENSIONS FROM MEASURED SURVEY, SUBJECT TO VERIFICATION"
+    ) + "  /  NOT FOR CONSTRUCTION"
+)
+BASIS_EVIDENCE = (
+    [
+        "Geometry traced from a web map",
+        "or taken with a tape. Not survey",
+        "verified. Treat dimensions as",
+        "indicative until checked on site.",
+    ] + [line[:34] for line in M.get("observation_lines", [])[:3]]
+    if _LOW else [
+        "Dimensions are taken from the",
+        "measured DXF boundary and footprint.",
+        "Derived layers are reproducible",
+        "from the engine scripts.",
+    ]
 )
 
 
 def src(*lines):
     return list(lines) + [
         "WORKING CRS   EPSG:32631 / WGS 84 UTM 31N",
-        "SURVEY BASIS  measured boundary + footprint",
+        "SURVEY BASIS  " + ("map trace / tape - unverified" if _LOW else "measured boundary + footprint"),
     ]
 
 
@@ -60,7 +78,131 @@ def sheet(n, title, section, move, evidence, panel_title, panel, sources):
         "panel_title": panel_title,
         "panel": panel,
         "sources": sources,
+        "figures": FIGURES.get(n, []),
     }
+
+
+# --------------------------------------------------------------------------
+# Key figures: four metric cards per sheet, in the atlas card style. Values
+# come from the geospatial diagnostics (01_field/geo_metrics.json). Where a
+# diagnostic block is unavailable the card states GAP and the reason; no
+# number is invented.
+# --------------------------------------------------------------------------
+G = M.get("geo") or {}
+
+
+def _block(name):
+    block = G.get(name) or {}
+    return block if block.get("available") else None
+
+
+TERRAIN = _block("terrain")
+SOLAR = _block("solar")
+VIEWS = _block("viewshed")
+MORPH = _block("morphology")
+WIND = _block("wind")
+SOLAR_PRIMARY = (SOLAR or {}).get("primary") or {}
+AREA_UNC = ((G.get("uncertainty") or {}).get("geometry") or {}).get("metrics") or {}
+
+
+def _fig(label, value, note=""):
+    return {"label": label, "value": value, "note": note}
+
+
+def _block_fig(label, block, getter, fmt, gap_reason, note=""):
+    if block is None:
+        return _fig(label, "GAP", gap_reason)
+    try:
+        return _fig(label, fmt(getter(block)), note)
+    except (KeyError, TypeError, IndexError, ZeroDivisionError):
+        return _fig(label, "GAP", gap_reason)
+
+
+def _scenario_note():
+    height = SOLAR_PRIMARY.get("height_m")
+    return f"{height:.0f} m scenario" if height else "scenario height"
+
+
+def _lowest_note():
+    low = (TERRAIN or {}).get("lowest_point") or {}
+    elev = low.get("elevation_m")
+    return f"{elev:.1f} m" if elev is not None else ""
+
+
+FIGURES = {
+    1: [
+        _fig("PLOT AREA", f"{M['plot_area_m2']:.1f} m2"),
+        _fig("FRONTAGE x DEPTH", f"{M['frontage_m']:.2f} x {M['depth_m']:.2f} m"),
+        _fig("CONTEXT FOOTPRINTS", f"{M['context_count']:,}", f"within {M['context_buffer_m']:.0f} m"),
+        _fig("EVIDENCE TIER", M.get("evidence_tier", "PRELIMINARY")),
+    ],
+    2: [
+        _block_fig("CONTEXT COVERAGE", MORPH, lambda b: b["coverage_pct"], lambda v: f"{v:.1f}%", "no context layer", "within 250 m"),
+        _fig("FOOTPRINTS MAPPED", f"{M['context_count']:,}"),
+        _block_fig("MEDIAN SPACING", MORPH, lambda b: b["median_nearest_neighbour_m"], lambda v: f"{v:.1f} m", "no context layer"),
+        _block_fig("SPACING RATIO", MORPH, lambda b: b["spacing_ratio"], lambda v: f"{v:.2f}", "no context layer", "1.00 = regular"),
+    ],
+    3: [
+        _fig("FOOTPRINTS MAPPED", f"{M['context_count']:,}"),
+        _block_fig("DOMINANT AXIS", MORPH, lambda b: b["dominant_orientation_deg"], lambda v: f"{v:.1f} deg", "no context layer"),
+        _block_fig("MEAN NEAREST", MORPH, lambda b: b["mean_nearest_neighbour_m"], lambda v: f"{v:.1f} m", "no context layer"),
+        _fig("STOREY HEIGHTS", "GAP", "survey required"),
+    ],
+    4: [
+        _block_fig("ELEVATION RANGE", TERRAIN, lambda b: (b["elevation_min_m"], b["elevation_max_m"]), lambda v: f"{v[0]:.1f}-{v[1]:.1f} m", "requires a DEM"),
+        _block_fig("RELIEF (250 m)", TERRAIN, lambda b: b["relief_m"], lambda v: f"{v:.1f} m", "requires a DEM"),
+        _block_fig("MEAN SLOPE", TERRAIN, lambda b: b["slope_mean_deg"], lambda v: f"{v:.2f} deg", "requires a DEM"),
+        _block_fig("TWI AT PLOT", TERRAIN, lambda b: b["twi_plot_mean"], lambda v: f"{v:.2f}", "requires a DEM"),
+    ],
+    5: [
+        _block_fig("ANNUAL SOLAR ACCESS", SOLAR, lambda b: b["primary"]["solar_access_relative_mean"], lambda v: f"{v * 100:.0f}%", "clear-sky geometry", _scenario_note()),
+        _block_fig("WINTER SUN", SOLAR, lambda b: (b["primary"]["winter_sunlit_hours_mean"], b["primary"]["winter_daylight_hours"]), lambda v: f"{v[0]:.1f} of {v[1]:.0f} h", "clear-sky geometry", "21 December"),
+        _block_fig("SKY VIEW FACTOR", SOLAR, lambda b: b["primary"]["svf_mean"], lambda v: f"{v:.2f}", "clear-sky geometry", "0 closed, 1 open sky"),
+        _block_fig("SUNLIT HOURS", SOLAR, lambda b: (b["primary"]["sunlit_hours_mean"], b["primary"]["daylight_hours"]), lambda v: f"{v[0]:,.0f} of {v[1]:,.0f} h", "clear-sky geometry", "annual"),
+    ],
+    6: [
+        _block_fig("FLOW DIRECTION", TERRAIN, lambda b: b["flow_direction_at_plot"], lambda v: f"{v} at plot", "requires a DEM", "D8, 30 m cell"),
+        _block_fig("UPSLOPE AREA", TERRAIN, lambda b: b["upslope_area_plot_m2"], lambda v: f"{v:,.0f} m2", "requires a DEM"),
+        _block_fig("TWI AT PLOT", TERRAIN, lambda b: b["twi_plot_mean"], lambda v: f"{v:.2f}", "requires a DEM", "higher = wetter"),
+        _block_fig("LOWEST POINT", TERRAIN, lambda b: b["lowest_point"], lambda v: f"{v['bearing_label']} {v['distance_m']:.0f} m", "requires a DEM", _lowest_note()),
+    ],
+    7: [
+        _block_fig("PREVAILING", WIND, lambda b: b, lambda b: f"{b['prevailing_label']} {b['prevailing_deg']:.0f} deg", "no wind record", "16 sectors"),
+        _block_fig("MEAN SPEED", WIND, lambda b: b["mean_kmh"], lambda v: f"{v:.1f} km/h", "no wind record"),
+        _block_fig("P95 SPEED", WIND, lambda b: b["p95_kmh"], lambda v: f"{v:.1f} km/h", "no wind record"),
+        _block_fig("CALM", WIND, lambda b: b["calm_pct"], lambda v: f"{v:.2f}%", "no wind record", "<1 km/h"),
+    ],
+    8: [
+        _fig("FOOTPRINT", f"{M['footprint_w']:.2f} x {M['footprint_d']:.2f} m"),
+        _fig("FOOTPRINT COVERAGE", f"{M['footprint_coverage'] * 100:.0f}%", "of plot"),
+        _fig("FRONT CLEARANCE", f"{M['front_clearance_m']:.2f} m"),
+        _fig("PLOT AREA (MC)", f"{AREA_UNC['plot_area_m2']['mean']:.1f} m2", f"5-95% {AREA_UNC['plot_area_m2']['p05']:.1f}-{AREA_UNC['plot_area_m2']['p95']:.1f}") if AREA_UNC.get("plot_area_m2") else _fig("PLOT AREA (MC)", "GAP", "diagnostics disabled"),
+    ],
+    9: [
+        _fig("CONSTRAINTS", "5", "numbered points"),
+        _fig("EVIDENCE TIER", M.get("evidence_tier", "PRELIMINARY")),
+        _block_fig("MEAN SLOPE", TERRAIN, lambda b: b["slope_mean_deg"], lambda v: f"{v:.2f} deg", "requires a DEM", "30 m DEM"),
+        _block_fig("ANNUAL SOLAR ACCESS", SOLAR, lambda b: b["primary"]["solar_access_relative_mean"], lambda v: f"{v * 100:.0f}%", "clear-sky geometry", _scenario_note()),
+    ],
+    10: [
+        _fig("OPPORTUNITIES", "5", "numbered points"),
+        _block_fig("SKY VIEW FACTOR", SOLAR, lambda b: b["primary"]["svf_mean"], lambda v: f"{v:.2f}", "clear-sky geometry", "0 closed, 1 open sky"),
+        _block_fig("PREVAILING WIND", WIND, lambda b: b, lambda b: f"{b['prevailing_label']} {b['prevailing_deg']:.0f} deg", "no wind record"),
+        _block_fig("VISIBLE AREA", VIEWS, lambda b: b["visible_area_fraction"], lambda v: f"{v * 100:.1f}%", "no terrain or context", "within 250 m"),
+    ],
+    11: [
+        _fig("POINTS REGISTERED", "10"),
+        _fig("FIELD GAPS", f"{M['field_gap_count']}", "items for survey"),
+        _fig("EVIDENCE TIER", M.get("evidence_tier", "PRELIMINARY")),
+        _fig("ASSUMPTIONS", f"{len(G.get('assumptions') or [])}" if G else "GAP", "diagnostics register"),
+    ],
+    12: [
+        _fig("SCHEDULE ROWS", "10"),
+        _fig("CONSTRAINTS", "5"),
+        _fig("OPPORTUNITIES", "5"),
+        _fig("ACTIVE RULES", f"{M['heuristic_active_count']}", "heuristics library"),
+    ],
+}
 
 
 BOARD = {
@@ -227,15 +369,17 @@ BOARD = {
     ),
     11: sheet(
         11, "Basis of Assessment and Limitations", "BASIS OF ASSESSMENT AND LIMITATIONS",
-        "This preliminary submission is limited to measured geometry and derived analysis; unconfirmed items are scheduled for survey.",
-        [
-            "Dimensions are taken from the",
-            "measured DXF boundary and footprint.",
-            "Derived layers are reproducible",
-            "from the engine scripts.",
-            "No field survey is assumed.",
+        (
+            "This preliminary discussion is based on map-traced or taped geometry and observed notes; unconfirmed items are listed for survey."
+            if _LOW else
+            "This preliminary submission is limited to measured geometry and derived analysis; unconfirmed items are scheduled for survey."
+        ),
+        BASIS_EVIDENCE + [
+            "Ten responses: five constraints",
+            "and five opportunities in",
+            "01_field/matrix.csv.",
         ],
-        "ITEMS REQUIRING SURVEY",
+        "ITEMS REQUIRING VERIFICATION",
         M["gap_panel"],
         src("01_field/methodology.md", "01_field/data_inventory.md"),
     ),

@@ -277,8 +277,11 @@ confidences = [
     for feature in L["ctx"].getFeatures()
     if feature["confidence"] is not None
 ]
-CONF_MIN, CONF_MAX = min(confidences), max(confidences)
-CONF_MEAN = sum(confidences) / len(confidences)
+if confidences:
+    CONF_MIN, CONF_MAX = min(confidences), max(confidences)
+    CONF_MEAN = sum(confidences) / len(confidences)
+else:
+    CONF_MIN = CONF_MAX = CONF_MEAN = 0.0
 
 with open(MATRIX, newline="", encoding="utf-8") as handle:
     reader = csv.DictReader(handle)
