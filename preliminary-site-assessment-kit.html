@@ -14,7 +14,7 @@
 <meta property="og:description" content="A twelve-sheet A2 assessment that helps with early-stage design discussions. Sanitised worked example.">
 <meta property="og:image" content="https://oluwatob1loba.github.io/Portfolio/assets/preliminary-site-assessment-kit/sheet-01-site-location-and-context.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles-v33.css">
+<link rel="stylesheet" href="styles-v34.css">
 </head>
 <body>
 
@@ -56,7 +56,7 @@
   </dl>
   <p class="meta">Public example: EXAMPLE RESIDENTIAL SITE</p>
 
-  <p>It works from a measured boundary and footprint, one known corner, an Open Buildings cell and a few stated decisions. The kit can be filled by hand, through the QGIS panel included in the kit, or with an assistant on the user’s own machine. The user supplies the measurements and makes the judgement calls.</p>
+  <p>It works from a measured boundary and footprint, one known corner, an Open Buildings cell and a few stated decisions. The kit can be filled by hand from one config file or with an assistant on the user’s own machine. The user supplies the measurements and makes the judgement calls.</p>
 
   <p>The set is formatted for preliminary review and can sit alongside other issue documents. It is not a survey, not an approval and not a finished design.</p>
 
@@ -96,11 +96,9 @@
   <ol>
     <li>The user or designer confirms project identity, the authoritative boundary and footprint layers, one measured UTM point, the Open Buildings cell, the ground-level source, which field evidence actually exists, and the output folder.</li>
     <li>Only supplied or derived values are entered into <code>site.yml</code>. Anything unmeasured stays <code>null</code> so it is recorded as a survey gap.</li>
-    <li>The kit is run with <code>run.bat</code> or from the QGIS panel. The twelve sheets, <code>metrics.json</code> and the sheet manifest are checked.</li>
+    <li>The kit is run with <code>run.bat</code>. The twelve sheets, <code>metrics.json</code> and the sheet manifest are checked.</li>
     <li>The output states what was measured, what was derived, what is indicative and what is still missing.</li>
   </ol>
-
-  <p>The QGIS plugin reduces the need to hand-edit YAML or involve an assistant. It collects inputs in plain language, writes the config and runs the engine inside QGIS. It is a working prototype: the real-profile GUI click-through is still the hand-off step.</p>
 
   <div class="row-2" style="--ar: 1600 / 1132">
     <figure>
