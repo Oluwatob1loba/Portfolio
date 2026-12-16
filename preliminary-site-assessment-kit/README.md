@@ -6,7 +6,7 @@ This is not a survey, not a statutory approval and not a finished design proposa
 
 ## Why it exists
 
-Clients can often describe a preferred look before they can say what they need to know about the site. The kit makes the second conversation possible. It turns measured inputs into questions about access, orientation, terrain, context and evidence, before a design direction is fixed. It does not address aesthetics and does not decide the design.
+Clients can often describe a preferred look before they can say what they need to know about the site. The kit makes the second conversation possible. It turns measured inputs into questions about access, orientation, terrain, context and evidence. It does not address aesthetics and does not decide the design.
 
 ## What is in this folder
 
@@ -33,7 +33,7 @@ The QGIS plugin is an alternative to hand-editing `site.yml`. It collects inputs
 
 ## Design suggestions
 
-The kit does not select from a fixed list of thirteen rules. It draws from a **growing general design heuristics library**:
+The kit does not select from a fixed list of rules. It draws from a **growing general design heuristics library**:
 
 - `rules/general.yml` holds 41 active, evaluated rules.
 - `rules/heuristics_library.yml` holds a 56-entry catalogue across ten categories.
