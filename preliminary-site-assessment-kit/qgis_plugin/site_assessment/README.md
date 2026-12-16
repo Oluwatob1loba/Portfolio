@@ -2,18 +2,15 @@
 
 A small QGIS plugin scaffold for people who do not want to hand-edit a YAML file before running a site assessment.
 
-## What it does now (Phase 2)
+## What it does now (Phase 1 scaffold)
 
 - Opens a guided panel from the QGIS Vector menu.
 - Asks for measured inputs in plain English.
 - Checks that required files exist and numbers are numbers.
 - Writes a `site.yml` for the portable assessment kit.
-- Runs the portable engine in the current QGIS session.
-- Streams engine messages into the panel log.
-- Offers to open the merged PDF and the generated QGIS project when finished.
 - Lets the user hide coordinates and wind-grid references on public drawings using display-only overrides.
 
-It does not start a second QGIS application, and it does not clear the user's active project. The engine writes its own project file in the output folder.
+An in-session run path exists in `core/engine_runner.py`, but it has not been verified in a real QGIS profile. Until it is, write the config in the panel and run the kit with `run.bat`.
 
 ## Install for development
 
@@ -27,7 +24,7 @@ Then enable **Preliminary Site Assessment** in QGIS Plugin Manager.
 
 The plugin looks for the portable kit one or two folders above the plugin folder. If you install the plugin somewhere else, either set `PSA_ENGINE_ROOT` or put a one-line `engine_root.txt` in the plugin folder containing the path to the kit folder (the folder with `run.py`, `engine.py` and `templates/`).
 
-`metadata.txt` uses the GitHub identity `Oluwatob1loba` and the repository name `Portfolio`. The plugin is presented as part of the kit, not as a separate repository.
+`metadata.txt` uses the GitHub identity `Oluwatob1loba` and the repository name `preliminary-site-assessment`. If the repository is named differently, change `repository` and `tracker` before publishing.
 
 ## Plain-language input guide
 

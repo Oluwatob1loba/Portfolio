@@ -7,7 +7,8 @@ GIS case study. The models section covers Villa Savoye, a townhouse study, a
 pair of floor plans and a measured first-floor study in Magodo, Lagos. The
 Parametric Studies section collects five Grasshopper definitions with their
 images and action media. The site-assessment page documents a twelve-sheet A2
-site assessment for early-stage design discussions, with its own MIT licence.
+site assessment and a seven-page A3 diagnostics atlas for early-stage design
+discussions, with its own MIT licence.
 A current résumé is available as a PDF.
 
 Browse the sections from the homepage.
@@ -21,7 +22,7 @@ Browse the sections from the homepage.
 - `preliminary-site-assessment-kit.html` — GIS case study
 - `404.html` — GitHub Pages fallback page
 
-Every page uses `styles.css`. `favicon.svg`, `robots.txt`, `sitemap.xml` and
+Every page uses `styles-v34.css`. `favicon.svg`, `robots.txt`, `sitemap.xml` and
 `lightbox.js` are served from the repository root. Page metadata includes a
 canonical URL and Open Graph tags pointing at
 `https://oluwatob1loba.github.io/Portfolio/`.

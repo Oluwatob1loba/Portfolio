@@ -16,6 +16,8 @@ QGIS panel (ui/dock_widget.py)
 
 ## How in-QGIS execution works
 
+Status: scaffolded. The GUI click-through in a real QGIS profile has not been verified; until it is, the supported route is to write the config in the panel and run the kit with `run.bat`.
+
 On this Windows OSGeo4W build, spawning a second Python process could not resolve Qt DLLs, and creating a second `QgsApplication` in the same process crashed. The portable engine therefore runs QGIS work in one process and one application instance.
 
 The plugin respects that boundary. `core/engine_runner.py` imports `run.py` in the current interpreter, redirects stdout and stderr into the dock log, then restores the interpreter state when the run ends. No child process and no second `QgsApplication` is created.
@@ -24,17 +26,17 @@ The generated QGIS build script now uses a local `QgsProject()` instead of `QgsP
 
 ## QGIS plugin structure
 
-- `metadata.txt` — Plugin Manager metadata. Uses `Oluwatob1loba` and the `Portfolio` repository.
-- `__init__.py` — provides `classFactory(iface)`.
-- `mainPlugin.py` — menu action, dock widget and message boxes.
-- `ui/dock_widget.py` — the panel and file browsers.
-- `core/fields.py` — field names and plain-language labels.
-- `core/validator.py` — non-QGIS checks.
-- `core/config_writer.py` — writes a portable `site.yml`.
-- `core/engine_runner.py` — in-process engine adapter and log capture.
-- `engine_root.txt` — optional local pointer to the portable kit when the plugin is installed outside it.
-- `help/index.html` — bundled help.
-- `LICENSE` — required by the QGIS plugin directory.
+- `metadata.txt`: Plugin Manager metadata. Uses `Oluwatob1loba`; change the repository name if the final GitHub repo name differs.
+- `__init__.py`: provides `classFactory(iface)`.
+- `mainPlugin.py`: menu action, dock widget and message boxes.
+- `ui/dock_widget.py`: the panel and file browsers.
+- `core/fields.py`: field names and plain-language labels.
+- `core/validator.py`: non-QGIS checks.
+- `core/config_writer.py`: writes a portable `site.yml`.
+- `core/engine_runner.py`: in-process engine adapter and log capture.
+- `engine_root.txt`: optional local pointer to the portable kit when the plugin is installed outside it.
+- `help/index.html`: bundled help.
+- `LICENSE`: required by the QGIS plugin directory.
 
 ## Design rules
 

@@ -9,7 +9,7 @@ import os
 from osgeo import ogr, osr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DXF = r"{{BOUNDARY_DXF}}"
+DXF = r"{{FOOTPRINT_DXF}}"
 OUT = os.path.join(ROOT, "06_design", "envelope.gpkg")
 ANCHOR_X, ANCHOR_Y = {{ANCHOR_E}}, {{ANCHOR_N}}
 PLOT_X0, PLOT_Y0 = {{LOCAL_ORIGIN_X}}, {{LOCAL_ORIGIN_Y}}
@@ -21,7 +21,7 @@ def main():
     footprint = None
     for feature in layer:
         name = feature.GetField("Layer") or ""
-        if "{{FOOTPRINT_LAYER}}" not in name:
+        if "{{MANUAL_GEOMETRY}}" != "1" and "{{FOOTPRINT_LAYER}}" not in name:
             continue
         geom = feature.GetGeometryRef()
         if geom is None or geom.GetPointCount() < 4:

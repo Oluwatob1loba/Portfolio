@@ -33,7 +33,7 @@ def main():
     segments = []
     for feat in lyr:
         layer_name = feat.GetField("Layer") or ""
-        if "A-SITE-BNDY" not in layer_name:
+        if "{{MANUAL_GEOMETRY}}" != "1" and "{{BOUNDARY_LAYER}}" not in layer_name:
             continue
         geom = feat.GetGeometryRef()
         if geom is None or geom.GetPointCount() < 2:
