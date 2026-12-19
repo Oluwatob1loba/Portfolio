@@ -1,0 +1,120 @@
+# Builds the same 66-layer table in FreeCAD as Draft layers, with line colour,
+# line width and draw style.
+#
+# In FreeCAD, go to Macro -> Macros... -> Create. Name it BuildAllLayers.
+# Paste this file into the macro editor and run it.
+
+
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Draft
+
+doc = App.activeDocument()
+if not doc:
+    doc = App.newDocument("FC_Template_A_v1.0")
+
+# LAYER DEFINITIONS: (Name, PenWidth, DisplayColor, Linetype)
+# FreeCAD linetype names: Solid, Dashed, Dashdot.
+layers = [
+    # --- G: GENERAL & ANNOTATION ---
+    ("G-DEVL-GUID", 0.13, (1.0, 0.0, 1.0), "Solid"),       # Magenta
+    ("G-DEVL-BNDY", 0.35, (1.0, 0.0, 0.0), "Dashdot"),     # Red
+    ("G-DEVL-MASS", 0.35, (0.6, 0.6, 0.6), "Solid"),       # Grey
+    ("G-ANNO-TTLB", 0.25, (0.0, 0.0, 0.0), "Solid"),
+    ("G-ANNO-GRID", 0.25, (0.0, 0.0, 0.0), "Solid"),
+    ("G-ANNO-SECT", 0.35, (0.0, 0.0, 0.0), "Solid"),
+    ("G-ANNO-TEXT", 0.18, (0.0, 0.0, 0.0), "Solid"),
+    ("G-ANNO-DIMS", 0.18, (0.0, 0.0, 0.0), "Solid"),
+    ("G-ANNO-LEGN", 0.18, (0.0, 0.0, 0.0), "Solid"),
+    ("G-ANNO-TABL", 0.18, (0.0, 0.0, 0.0), "Solid"),
+    ("G-ANNO-SYMB", 0.18, (0.0, 0.0, 0.0), "Solid"),
+    ("G-ANNO-REVS", 0.25, (0.0, 0.0, 0.0), "Solid"),
+    ("G-ANNO-MATC", 0.25, (0.0, 0.0, 0.0), "Dashed"),      # Hidden mapped to Dashed
+    ("G-DEVL-SKET", 0.13, (0.0, 0.0, 0.0), "Solid"),
+    ("G-DEVL-GHIS", 0.13, (0.0, 0.0, 0.0), "Solid"),
+    ("G-DEVL-ENVL", 0.35, (0.0, 0.0, 0.0), "Solid"),
+    ("G-DEVL-FOOT", 0.35, (0.0, 0.0, 0.0), "Solid"),
+    ("G-OPTN-VOL1", 0.13, (0.0, 0.0, 0.0), "Solid"),
+    ("G-OPTN-FAC1", 0.13, (0.0, 0.0, 0.0), "Solid"),
+    ("G-BLKB", 0.13, (0.0, 0.0, 0.0), "Solid"),
+
+    # --- A: ARCHITECTURE ---
+    ("A-SITE-CONT", 0.18, (1.0, 1.0, 1.0), "Solid"),
+    ("A-SITE-BNDY", 0.35, (1.0, 0.0, 0.0), "Dashdot"),
+    ("A-SITE-ROAD", 0.25, (1.0, 1.0, 1.0), "Solid"),
+    ("A-SITE-HARD", 0.25, (0.68, 0.85, 0.90), "Solid"),    # Light Blue
+    ("A-SITE-PARK", 0.18, (1.0, 1.0, 1.0), "Solid"),
+    ("A-SITE-PLNT", 0.18, (0.13, 0.55, 0.13), "Solid"),    # Forest Green
+    ("A-SITE-UTIL", 0.18, (1.0, 1.0, 1.0), "Dashdot"),
+    ("A-SITE-BLDG", 0.25, (1.0, 1.0, 1.0), "Solid"),
+    ("A-GRID", 0.18, (1.0, 1.0, 0.0), "Dashdot"),          # Center mapped to Dashdot
+    
+    ("A-WALL-EXT", 0.50, (1.0, 0.55, 0.0), "Solid"),       # Orange
+    ("A-WALL-INT", 0.35, (0.86, 0.08, 0.24), "Solid"),     # Crimson
+    ("A-WALL-HIDD", 0.18, (1.0, 1.0, 1.0), "Dashed"),      # Hidden mapped to Dashed
+    ("A-WALL-ABOV", 0.18, (1.0, 1.0, 1.0), "Dashed"),
+    
+    ("A-GLAZ", 0.18, (0.0, 1.0, 1.0), "Solid"),            # Cyan
+    ("A-DOOR", 0.35, (0.39, 0.58, 0.93), "Solid"),         # Blue
+    ("A-DOOR-SWNG", 0.13, (0.39, 0.58, 0.93), "Solid"),
+    ("A-WIND", 0.35, (0.0, 1.0, 1.0), "Solid"),
+    ("A-WIND-SWNG", 0.13, (0.0, 1.0, 1.0), "Solid"),
+    
+    ("A-FLOR-SLAB", 0.50, (0.55, 0.27, 0.07), "Solid"),    # Brown
+    ("A-FLOR-FIN", 0.25, (0.82, 0.71, 0.55), "Solid"),     # Tan
+    ("A-FLOR-ABOV", 0.18, (1.0, 1.0, 1.0), "Dashed"),
+    ("A-CLNG", 0.25, (0.68, 0.85, 0.90), "Solid"),
+    
+    ("A-ROOF-SLAB", 0.50, (1.0, 0.55, 0.0), "Solid"),
+    ("A-ROOF", 0.25, (1.0, 1.0, 1.0), "Solid"),
+    
+    ("A-STRS", 0.35, (1.0, 0.84, 0.0), "Solid"),           # Gold
+    ("A-STRS-ABOV", 0.18, (1.0, 1.0, 1.0), "Dashed"),
+    ("A-RAMP", 0.35, (1.0, 1.0, 1.0), "Solid"),
+    ("A-LIFT", 0.35, (1.0, 1.0, 1.0), "Solid"),
+    ("A-RAIL", 0.25, (1.0, 1.0, 1.0), "Solid"),
+    
+    ("A-FURN-FREE", 0.25, (0.54, 0.17, 0.89), "Solid"),    # Purple
+    ("A-FURN-FIXE", 0.35, (0.29, 0.0, 0.51), "Solid"),     # Indigo
+    ("A-FIXT", 0.25, (1.0, 1.0, 1.0), "Solid"),
+    ("A-EGRS", 0.25, (1.0, 1.0, 1.0), "Solid"),
+    ("A-ENTO", 0.13, (0.6, 0.6, 0.6), "Solid"),
+    ("A-AREA", 0.13, (1.0, 1.0, 1.0), "Solid"),
+    
+    ("A-PATT-EBLK", 0.13, (1.0, 0.55, 0.0), "Solid"),
+    ("A-PATT-IBLK", 0.13, (1.0, 0.55, 0.0), "Solid"),
+    ("A-PATT-CONC", 0.13, (1.0, 0.55, 0.0), "Solid"),
+    ("A-PATT-TILE", 0.13, (1.0, 1.0, 1.0), "Solid"),
+    ("A-PATT-WOOD", 0.13, (1.0, 1.0, 1.0), "Solid"),
+    ("A-PATT-ROOF", 0.13, (1.0, 1.0, 1.0), "Solid"),
+
+    # --- S: STRUCTURE ---
+    ("S-COLS", 0.50, (1.0, 0.55, 0.0), "Solid"),           # Orange
+    ("S-COLS-HIDD", 0.18, (1.0, 0.55, 0.0), "Dashed"),
+    ("S-BEAM", 0.18, (1.0, 0.55, 0.0), "Dashed"),
+    ("S-FNDN", 0.18, (1.0, 0.55, 0.0), "Dashed"),
+    ("S-CORE", 0.35, (1.0, 0.55, 0.0), "Solid")
+]
+
+for name, width, color, ltype in layers:
+    if not any(obj.Name == name for obj in doc.Objects):
+        layer = Draft.make_layer(name=name)
+        layer.ViewObject.LineColor = color
+        layer.ViewObject.LineWidth = width
+        layer.ViewObject.DrawStyle = ltype
+
+doc.recompute()
+print("Complete FreeCAD layer template built successfully.")
+
+
+
+# Save the file
+# Close the macro editor.
+
+# Verify in FreeCAD
+
+# Check the Tree View (Model tab). You should see all 66 layers under the Layer folder.
+# Draw a test line, drag it into A-WALL-EXT: it should turn thick and orange.
+# Drag another line into G-ANNO-MATC: it should become thin and dashed.
+# Drag a line into A-GRID: it should become yellow and dash-dot.
