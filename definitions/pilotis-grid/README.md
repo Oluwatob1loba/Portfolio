@@ -1,15 +1,30 @@
 # Pilotis grid
 
-Grasshopper definition: generates candidate pilotis positions from a referenced
-rectangular footprint, culls points outside it, and extrudes the retained
-points into round columns. File: `pilotis-grid.gh`. Logic chain: below.
+This definition generates a grid of pilotis (columns that lift a building off
+the ground) from a rectangular footprint. It builds candidate points from the
+footprint dimensions, throws away any that fall outside the boundary, and
+extrudes the survivors into round columns.
 
-Built in Rhino 8 (Grasshopper 1.0). Axis-aligned rectangular footprint only; no
-structural check.
+File: `pilotis-grid.gh`. Built in Rhino 8 (Grasshopper 1.0). The footprint has
+to be an axis-aligned rectangle, and the definition makes no structural check.
 
 ![Definition](pilotis-grid-def.png)
 
-**Start here.** Grasshopper is the visual-programming add-on that runs inside Rhino. You build a definition by placing boxes called components on a canvas and joining them with wires, so data flows from left to right. Double-click empty canvas and type a component's name to add it. Number sliders hold the values you want to change, and a Panel wired to any output shows what that output contains. This README names every component, says what goes in and comes out, and gives values to check against, so you can rebuild the definition from an empty canvas.
+## Before you start
+
+Grasshopper is the visual-programming add-on that runs inside Rhino. A
+definition is a canvas of components (boxes that each perform one operation)
+joined by wires, so data moves from left to right. Number sliders hold the
+values you want to change, and a Panel wired to any output shows what that
+output contains. Baking turns preview geometry into ordinary Rhino objects.
+
+This is the longest guide in the folder because it was written as a build log
+and kept that way: each section explains not just what to wire but why the
+step exists, and Appendix C records the mistakes that came up while building
+it. Component names are followed by their ribbon path, for example `Curve →
+Primitive` means the Curve tab, then the Primitive panel. You can rebuild the
+definition from an empty canvas with these steps, or use the checkpoint table
+in Appendix B to check a file that already works.
 
 ## Logic chain
 
@@ -280,7 +295,7 @@ If your canvas disagrees with anything in this table, stop there and debug befor
 | Addition results | 8 / 9 |
 | Series X | 8 values, ends 1139.795895 |
 | Series Y | 9 values, ends 1324.805308 |
-| Cross Reference outputs | 72 entries each (0–71) |
+| Cross Reference outputs | 72 entries each (0 to 71) |
 | Cull Pattern output | 56 points (7 × 8) |
 | Plane Normal output | 56 planes |
 | Circle output | 56 circles, radius 21 cm |
@@ -299,3 +314,6 @@ If your canvas disagrees with anything in this table, stop there and debug befor
 ---
 
 *Built as part of a Villa Savoye computational-design study. The base model stays separate and the parametric definitions are derived from it. Structural performance is deliberately not claimed.*
+
+A rendered view, both definition images and a short animation are on the
+[Parametric Studies page](../../computational.html#pilotis-grid).
