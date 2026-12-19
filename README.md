@@ -24,6 +24,10 @@ Browse the sections from the homepage.
 - `preliminary-site-assessment-kit.html`: GIS case study
 - `404.html`: GitHub Pages fallback page
 
+`models/layer-standard/scripts/` holds the three downloadable macros for the
+Layer Standard & Level Tagging page: a Rhino layer table, a Rhino level tagging
+tool and a FreeCAD layer table macro, with a short README.
+
 Every page uses `styles-v34.css`. `favicon.svg`, `robots.txt`, `sitemap.xml` and
 `lightbox.js` are served from the repository root. Page metadata includes a
 canonical URL and Open Graph tags pointing at
