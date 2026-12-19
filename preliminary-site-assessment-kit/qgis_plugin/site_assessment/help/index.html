@@ -1,23 +1,51 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Preliminary Site Assessment</title></head>
+<head>
+<meta charset="utf-8">
+<title>Preliminary Site Assessment</title>
+<style>
+  body { font-family: sans-serif; line-height: 1.5; margin: 20px; }
+  h1 { font-size: 1.4em; margin-bottom: 4px; }
+  h2 { font-size: 1.05em; margin-top: 20px; margin-bottom: 6px; }
+  li { margin-bottom: 4px; }
+  code { background: #f0f0f0; padding: 1px 3px; }
+</style>
+</head>
 <body>
 <h1>Preliminary Site Assessment</h1>
 <p>
-This panel collects measured inputs and writes a <code>site.yml</code> file for the portable
-assessment kit. It is a guided setup tool, not a survey tool and not a statutory approval.
+This panel collects measured site inputs in plain language and writes a
+<code>site.yml</code> file for the portable assessment kit. It is a guided
+setup tool, not a survey tool and not a statutory approval.
 </p>
-<h2>Phase 1</h2>
+
+<h2>What the panel asks for</h2>
 <ul>
-<li>Enter the measured anchor, boundary DXF layers and Open Buildings cell.</li>
-<li>Choose where ground levels come from: supplied DXF, DEM, automatic, or not supplied.</li>
-<li>Use the display overrides to hide coordinates or grid references on public drawings.</li>
-<li>Write the config, then run the kit from the command launcher.</li>
+<li>The site name and a known corner point (a survey plan, GNSS reading or measured DXF point).</li>
+<li>The measured DXF file and the layer names for the boundary and building footprint.</li>
+<li>Optional context: an Open Buildings cell, a 3D contour DXF or a DEM (a grid of ground heights).</li>
+<li>Where ground levels come from: supplied DXF, DEM, automatic or not supplied.</li>
+<li>Display overrides for public copies, so coordinates and grid references can be replaced with neutral text.</li>
 </ul>
+
+<h2>What happens next</h2>
+<ol>
+<li>Choose where to save <code>site.yml</code> and write it from the panel.</li>
+<li>Run the kit from the command launcher (<code>run.bat</code>).</li>
+<li>Open the generated PDFs and QGIS project under the output folder.</li>
+</ol>
+<p>
+The panel is a Phase 1 scaffold. The in-session run path exists in code but has
+not been verified in a real QGIS profile, so writing the config and running
+<code>run.bat</code> is the supported route for now.
+</p>
+
 <h2>Limitations</h2>
 <p>
-Unmeasured evidence remains a stated survey gap. No brief-level dimension, statutory
-setback or flood level is invented. Do not publish client geometry without permission.
+Unmeasured evidence stays a stated survey gap. No brief-level dimension,
+statutory setback or flood level is invented. Do not publish client geometry
+without permission. The sheets are a preliminary discussion set, not a
+finished design or an approval.
 </p>
 </body>
 </html>
