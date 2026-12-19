@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layer Standard &amp; Level Tagging · Portfolio</title>
+<meta name="description" content="A discipline-prefixed layer table and a level tagging macro for Rhino, with the same layer table ported to FreeCAD.">
+<link rel="canonical" href="https://oluwatob1loba.github.io/Portfolio/models/layer-standard.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Oluwatobiloba Ajegbemika · Portfolio">
+<meta property="og:url" content="https://oluwatob1loba.github.io/Portfolio/models/layer-standard.html">
+<meta property="og:title" content="Layer Standard &amp; Level Tagging · Portfolio">
+<meta property="og:description" content="A discipline-prefixed layer table and a level tagging macro for Rhino, with the same layer table ported to FreeCAD.">
+<meta property="og:image" content="https://oluwatob1loba.github.io/Portfolio/models/layer-standard/gallery/layer-standard-column-level.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../styles-v34.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav over-hero" aria-label="Primary">
+  <div class="brand"><a href="../index.html" style="color:inherit;">Oluwatobiloba Ajegbemika</a></div>
+  <button class="nav-toggle" type="button" aria-controls="primary-links" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <div class="links" id="primary-links">
+    <a href="../index.html#models" aria-current="page">3D Models &amp; Drawings</a>
+    <a href="../index.html#computational">Parametric Studies</a>
+    <a href="../preliminary-site-assessment-kit.html">Site Assessment</a>
+    <a href="../resume.pdf">Résumé</a>
+    <a href="https://github.com/Oluwatob1loba">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero-cover hero-article">
+  <div class="hero-cover-inner">
+    <p class="hero-eyebrow">CAD · Macros</p>
+    <h1>Layer Standard &amp; Level Tagging</h1>
+    <p class="hero-lede">A layer table and a level tagging macro that make modelling in Rhino more seamless, with the same layer table ported to FreeCAD.</p>
+    <span class="hero-tag">Study</span>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+<article>
+  <p>One layer set serves every storey. Level names and elevations are stored on the objects themselves, so a floor can be selected by its level tag instead of by its own layer tree.</p>
+  <dl class="project-facts">
+    <div><dt>Tools</dt><dd>Rhino · FreeCAD · Python</dd></div>
+    <div><dt>Mode</dt><dd>Study</dd></div>
+  </dl>
+
+  <figure class="hero-fig">
+    <img class="fit-contain" src="./layer-standard/gallery/layer-standard-column-level.webp"
+         alt="Rhino four-view layout of a two-level slab and column frame with the columns selected, the status bar showing S-COLS and the Attribute User Text panel showing Level 01 and Elevation 3200" loading="lazy" width="1782" height="842">
+    <figcaption>Column tagged Level 01, elevation 3200 mm. The status bar shows S-COLS, and Level and Elevation are stored on the object as attribute user text.</figcaption>
+  </figure>
+
+  <figure class="hero-fig">
+    <img class="fit-contain" src="./layer-standard/gallery/layer-standard-slab-level.webp"
+         alt="Rhino four-view layout of the same two-level frame with the upper slab selected, the status bar showing A-FLOR-SLAB and the Attribute User Text panel showing Level 02 and Elevation 6400" loading="lazy" width="1780" height="836">
+    <figcaption>Upper slab tagged Level 02, elevation 6400 mm. The status bar shows A-FLOR-SLAB, with its own Level and Elevation values.</figcaption>
+  </figure>
+
+  <h2>Layer table</h2>
+  <p>Discipline-prefixed names sort into General, Architecture and Structure groups. Each layer carries a linetype and a print width from 0.50 down to 0.13, so the heaviest lines stay on the main cut elements and fine work sits back.</p>
+
+  <figure class="hero-fig">
+    <img class="fit-contain" src="./layer-standard/gallery/layer-standard-layers-general.webp"
+         alt="Rhino Layers panel showing the General group, with G-DEVL, G-ANNO, G-OPTN and G-BLKB layers, linetypes and print widths" loading="lazy" width="1057" height="680">
+    <figcaption>General group. Development, annotation and option layers sit under G, with linetypes and print widths listed beside each name.</figcaption>
+  </figure>
+
+  <figure class="hero-fig">
+    <img class="fit-contain" src="./layer-standard/gallery/layer-standard-layers-architecture.webp"
+         alt="Rhino Layers panel showing the Architecture group, with A-SITE, A-GRID, A-WALL, A-GLAZ, A-DOOR, A-WIND, A-FLOR, A-CLNG, A-ROOF and A-STRS layers" loading="lazy" width="1052" height="776">
+    <figcaption>Architecture group. Site, walls, openings, floors, roof and stairs each have a layer; the main cut elements carry the heaviest print width at 0.50.</figcaption>
+  </figure>
+
+  <figure class="hero-fig" style="max-width:896px; margin-left:auto; margin-right:auto;">
+    <img class="fit-contain" src="./layer-standard/gallery/layer-standard-layers-structure.webp"
+         alt="Rhino Layers panel showing the Structure group: S-COLS, S-COLS-HIDD, S-BEAM, S-FNDN and S-CORE" loading="lazy" width="896" height="145">
+    <figcaption>Structure group. S-COLS sits at 0.50, with hidden lines at 0.18 for columns, beams and foundations and 0.35 for the core.</figcaption>
+  </figure>
+
+  <p>The standard is still being built. The layer table covers the main drawing groups for now, and level tagging is set up on a two-level slab and column template. FreeCAD already has its own architectural workbench, so the macro there only carries the same layer table across.</p>
+</article>
+
+<nav class="project-rail" aria-label="Project navigation">
+  <a class="rail-item" href="asbuilt-fstflr.html">
+    <span class="rail-dir">Previous</span>
+    <strong>As-Built Study</strong>
+  </a>
+  <a class="rail-index" href="../index.html">Index</a>
+  <a class="rail-item rail-next" href="../computational.html">
+    <span class="rail-dir">Next</span>
+    <strong>Parametric Studies</strong>
+  </a>
+</nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div><span class="footer-name">Oluwatobiloba Ayomide Ajegbemika</span><p>Building Technology · Design · Spatial Analysis</p></div>
+    <div class="footer-links">
+      <a href="mailto:demiladeajegbemika@gmail.com">demiladeajegbemika@gmail.com</a>
+      <a href="../resume.pdf">Résumé</a>
+      <a href="https://github.com/Oluwatob1loba">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../site.js" defer></script>
+<script src="../lightbox.js" defer></script>
+</body>
+</html>

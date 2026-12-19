@@ -4,7 +4,8 @@ A working portfolio of architectural and urban design projects.
 
 The site brings together model studies, drawing sets, parametric studies and a
 GIS case study. The models section covers Villa Savoye, a townhouse study, a
-pair of floor plans and a measured first-floor study in Magodo, Lagos. The
+pair of floor plans, a measured first-floor study in Magodo, Lagos, and a CAD
+layer standard with level tagging. The
 Parametric Studies section collects five Grasshopper definitions with their
 images and action media. The site-assessment page documents a twelve-sheet A2
 site assessment and a seven-page A3 diagnostics atlas for early-stage design
@@ -15,12 +16,13 @@ Browse the sections from the homepage.
 
 ## Pages
 
-- `index.html` — homepage
-- `computational.html` — five Grasshopper definitions
+- `index.html`: homepage
+- `computational.html`: five Grasshopper definitions
 - `models/villa-savoye.html`, `models/townhouse.html`, `models/floor-plan.html`,
-  `models/asbuilt-fstflr.html` — model and drawing pages
-- `preliminary-site-assessment-kit.html` — GIS case study
-- `404.html` — GitHub Pages fallback page
+  `models/asbuilt-fstflr.html`, `models/layer-standard.html`: model, drawing
+  and CAD pages
+- `preliminary-site-assessment-kit.html`: GIS case study
+- `404.html`: GitHub Pages fallback page
 
 Every page uses `styles-v34.css`. `favicon.svg`, `robots.txt`, `sitemap.xml` and
 `lightbox.js` are served from the repository root. Page metadata includes a
