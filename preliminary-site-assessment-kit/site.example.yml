@@ -1,85 +1,74 @@
-# Worked example: a measured residential site with machine-independent paths.
-# The client name, location and figure-grid reference are withheld in this copy.
-# Every value here was measured or supplied; nothing is inferred from a design
-# brief or a statutory standard.
+# Starter settings for the 12-page book.
 #
-# To run this example, place the source files in ./inputs/ using these names:
-#   inputs/boundary.dxf     measured boundary + footprint layers
-#   inputs/context_cell.csv.gz   Google Open Buildings S2 cell (not committed: very large)
-#   inputs/contours_3d.dxf  optional 3D contour lines with Z elevations
-#   inputs/dem.tif          optional DEM for contours, hillshades and flow rasters
-# Wind is fetched automatically from Open-Meteo when wind_json is null.
-# The source data is not included in this repository.
+# Copy to site.yml and replace the corners with your own plot. Local metres,
+# origin at the north-west corner of the plot, south negative.
+# No DXF, no context cell and no terrain grid are needed to start.
+# Wind is fetched free from Open-Meteo at the anchor point.
 
 project:
   id: EXAMPLE-SITE
-  name: EXAMPLE RESIDENTIAL SITE
+  name: EXAMPLE SITE
   location: LOCATION WITHHELD
   drawing_prefix: PSA
   issue: P01
-  status: PRELIMINARY
+  status: FIRST LOOK
   epsg: 32631
   anchor_display: "COORDINATE WITHHELD"
   wind_grid_display: "GRID POINT WITHHELD"
-  site_line: "SITE     LOCATION WITHHELD"
-  boundary_source_display: "MEASURED BOUNDARY DXF"
-  contour_source_display: "SUPPLIED 3D CONTOURS"
 
 survey:
-  # One measured point is required. Shape without a location cannot be assessed.
-  anchor_e: 0.00                 # replace with a measured UTM easting
-  anchor_n: 0.00                 # replace with a measured UTM northing
-  boundary_dxf: "inputs/boundary.dxf"
+  geometry_source: manual
+  # Replace with one measured or mapped UTM31N point for your plot.
+  anchor_e: 544226.12
+  anchor_n: 718493.65
+  boundary_vertices:
+    - {x_m: 0.0, y_m: 0.0}
+    - {x_m: 12.0, y_m: 0.0}
+    - {x_m: 12.0, y_m: -20.0}
+    - {x_m: 0.0, y_m: -20.0}
+  footprint_vertices:
+    - {x_m: 1.8, y_m: -5.5}
+    - {x_m: 10.2, y_m: -5.5}
+    - {x_m: 10.2, y_m: -17.5}
+    - {x_m: 1.8, y_m: -17.5}
   boundary_layer: "A-SITE-BNDY"
   footprint_layer: "A-SITE-BLDG"
-  drawing_units_per_metre: 100
-  local_origin_x: 0.0            # replace with the DXF local origin
+  drawing_units_per_metre: 1
+  local_origin_x: 0.0
   local_origin_y: 0.0
+  sources:
+    dem:
+      plain_name: Ground height
+      product: No terrain grid supplied
+      date: not applicable
+      licence: not applicable
+      credit: Not supplied
+  measured_by: Replace with your name
+  measured_on: Replace with the measurement month
+  measured_with: Replace with tape or survey
+  measurement_basis: measured
+  house_status: proposed
+  road_sides:
+    - front
 
 analysis:
-  context_cell: "inputs/context_cell.csv.gz"
+  context_cell: null
   context_buffer_m: 250
   min_confidence: 0.75
-  # auto: use the 3D DXF when present; otherwise extract contours from the DEM
-  # across a 1000 m box around the georeferenced plot. Set contour_source to
-  # none and leave both inputs null to produce "GROUND LEVELS NOT SUPPLIED".
-  contour_source: "auto"          # auto | dxf | dem | none
-  contour_dxf: "inputs/contours_3d.dxf"
-  contour_extraction_radius_m: 1000
+  contour_source: none
+  contour_dxf: null
+  dem_tif: null
   contour_buffer_m: 60
   contour_interval_m: 1
-  dem_tif: "inputs/dem.tif"
-  flow_raster_source: null
-  wind_json: null                # null = fetch Open-Meteo for the anchor location
+  wind_json: null
   wind_start: "2015-01-01"
   wind_end: "2025-12-31"
-  wind_timezone: "Etc/UTC"       # replace with the site's IANA timezone
-  # Optional overrides for the geospatial diagnostics (terrain, solar, viewshed,
-  # morphology, uncertainty). Every key is optional; omit the block to accept
-  # the defaults shown here.
-  geo:
-    enabled: true
-    observer_height_m: 1.6
-    scenario_building_heights_m: [3.0, 6.0, 9.0]   # context height sweep (m)
-    primary_scenario_height_m: 6.0
-    horizon_radius_m: 200.0
-    horizon_azimuth_bins: 72
-    viewshed_radius_m: 250.0
-    svf_map_window_m: 120.0
-    svf_map_resolution_m: 2.0
-    uncertainty_vertex_sigma_measured_m: 0.1
-    uncertainty_vertex_sigma_low_input_m: 0.25
-    uncertainty_dem_sigma_m: 1.0
-    mc_draws: 1000
-    seed: 42
-    timezone_offset_hours: 1.0
+  wind_timezone: "Africa/Lagos"
 
 environment:
   qgis_prefix: "C:/OSGeo4W/apps/qgis"
   grass_bin: null
 
-# Optional human-supplied field evidence. Leave null and the engine records
-# the item as a survey gap rather than guessing a value.
 field_evidence:
   neighbour_storeys: null
   silt_line_m: null
@@ -94,4 +83,4 @@ outputs:
 rules:
   general: "rules/general.yml"
   heuristics: "rules/heuristics_library.yml"
-  regulatory: "rules/local_regulatory.yml"
+  regulatory: "rules/lagos_regulatory.yml"

@@ -1,8 +1,11 @@
-"""Stage 7: filter the 5 GB Open Buildings CSV to a 250 m plot buffer.
+"""Stage 7: filter the Open Buildings CSV to a plot buffer.
 
 Streams the gzip CSV, pre-filters by centroid latitude/longitude, then keeps
-confidence >= 0.75 polygons that intersect a 250 m buffer of the measured plot.
-Outputs CTX_buildings.gpkg in EPSG:32631 with a floors field for field survey.
+confidence >= the configured minimum polygons that intersect the configured
+buffer of the plot. Outputs CTX_buildings.gpkg in EPSG:32631 with a floors
+field for field survey. The proposed footprint is optional: a candidate is
+excluded when it materially overlaps the plot, and also when it overlaps the
+footprint if one is supplied.
 """
 
 import csv
@@ -11,6 +14,8 @@ import os
 import sys
 from osgeo import ogr, osr
 from shapely import wkt
+from shapely.geometry import MultiPolygon
+from shapely.ops import unary_union
 
 csv.field_size_limit(2**31 - 1)
 
@@ -33,10 +38,15 @@ def main():
     plot_geom = wkt.loads(plot_feature.GetGeometryRef().ExportToWkt())
     clip_area = plot_geom.buffer(BUFFER_M, quad_segs=16)
 
+    # The proposed footprint is optional (open-ground mode has none).
     envelope_ds = ogr.Open(ENVELOPE)
-    envelope_layer = envelope_ds.GetLayerByName("BUILDABLE")
-    footprint_feature = envelope_layer.GetNextFeature()
-    footprint_geom = wkt.loads(footprint_feature.GetGeometryRef().ExportToWkt())
+    footprint_geom = None
+    if envelope_ds is not None:
+        envelope_layer = envelope_ds.GetLayerByName("BUILDABLE")
+        if envelope_layer is not None:
+            footprint_feature = envelope_layer.GetNextFeature()
+            if footprint_feature is not None and footprint_feature.GetGeometryRef() is not None:
+                footprint_geom = wkt.loads(footprint_feature.GetGeometryRef().ExportToWkt())
 
     source_srs = osr.SpatialReference()
     source_srs.ImportFromEPSG(4326)
@@ -49,7 +59,7 @@ def main():
     if os.path.exists(OUT):
         os.remove(OUT)
     out = ogr.GetDriverByName("GPKG").CreateDataSource(OUT)
-    layer = out.CreateLayer("CTX_buildings", target_srs, ogr.wkbPolygon)
+    layer = out.CreateLayer("CTX_buildings", target_srs, ogr.wkbMultiPolygon)
     for name, kind in [
         ("confidence", ogr.OFTReal),
         ("area_in_meters", ogr.OFTReal),
@@ -91,17 +101,32 @@ def main():
             if candidate.is_empty or not candidate.intersects(clip_area):
                 continue
             # Open Buildings polygons are coarse and can merge the subject plot
-            # with its own building. The measured footprint is authoritative,
-            # so a candidate that materially overlaps the plot or the footprint
-            # is not context. Same rule as geo_runner._clean_context.
-            if candidate.intersects(footprint_geom):
-                if (
-                    candidate.intersection(plot_geom).area > 2.0
-                    or candidate.intersection(footprint_geom).area > 2.0
-                ):
-                    excluded += 1
-                    continue
+            # with its own building. The measured plot is authoritative, so a
+            # candidate that materially overlaps the plot is not context; the
+            # same applies to the footprint when one is supplied. Same rule as
+            # geo_runner._clean_context.
+            if candidate.intersection(plot_geom).area > 2.0:
+                excluded += 1
+                continue
+            if footprint_geom is not None and candidate.intersection(footprint_geom).area > 2.0:
+                excluded += 1
+                continue
             clipped = candidate.intersection(clip_area)
+            # A clip can return a GeometryCollection or a bare Polygon; the
+            # layer is declared MultiPolygon so the GeoPackage stays conformant.
+            if clipped.geom_type == "GeometryCollection":
+                parts = [
+                    part
+                    for part in clipped.geoms
+                    if part.geom_type in ("Polygon", "MultiPolygon") and not part.is_empty
+                ]
+                if not parts:
+                    continue
+                clipped = unary_union(parts)
+            if clipped.is_empty:
+                continue
+            if clipped.geom_type == "Polygon":
+                clipped = MultiPolygon([clipped])
             feature = ogr.Feature(layer.GetLayerDefn())
             feature.SetField("confidence", conf)
             try:
@@ -118,6 +143,8 @@ def main():
             if kept % 100 == 0:
                 print("PROGRESS", total, prefiltered, kept, flush=True)
     out = None
+    with open(os.path.join(ROOT, "03_working", "context_filter.json"), "w", encoding="utf-8") as handle:
+        handle.write('{"excluded": %d}\n' % excluded)
     print("TOTAL ROWS:", total, flush=True)
     print("PREFILTERED:", prefiltered, flush=True)
     print("EXCLUDED SUBJECT BLOB:", excluded, flush=True)

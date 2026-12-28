@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Preliminary Site Assessment book data",
+  "type": "object",
+  "required": ["book", "survey", "values", "geometry", "issues", "checks", "sources", "copy"],
+  "additionalProperties": false,
+  "properties": {
+    "book": {
+      "type": "object",
+      "required": ["title", "public", "invented_plot", "invented_neighbours", "version", "issued", "prepared_by"],
+      "properties": {
+        "title": {"type": "string"},
+        "public": {"type": "boolean"},
+        "invented_plot": {"type": "boolean"},
+        "invented_neighbours": {"type": "boolean"},
+        "version": {"type": "string"},
+        "issued": {"type": "string"},
+        "prepared_by": {"type": "string"}
+      }
+    },
+    "survey": {
+      "type": "object",
+      "required": ["measured_by", "measured_on", "measured_with", "house_status"],
+      "properties": {
+        "measured_by": {"type": ["string", "null"]},
+        "measured_on": {"type": ["string", "null"]},
+        "measured_with": {"type": ["string", "null"]},
+        "house_status": {"enum": ["existing", "proposed", "drawn"]}
+      }
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "show", "mark", "source"],
+        "properties": {
+          "value": {"type": ["number", "string", "null"]},
+          "show": {"type": "string"},
+          "mark": {"enum": ["measured", "worked_out", "assumed", "not_known"]},
+          "source": {"type": "string"}
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["unit", "origin", "plot", "house", "neighbours", "road_sides"],
+      "properties": {
+        "unit": {"const": "m"},
+        "origin": {"type": "string"},
+        "plot": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}},
+        "house": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}},
+        "neighbours": {"type": "array", "items": {"type": "array"}},
+        "road_sides": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["n", "kind", "found", "mark", "where", "move", "move_needs_m", "check", "reference", "rule"],
+        "properties": {
+          "n": {"type": "integer"},
+          "kind": {"enum": ["limit", "help"]},
+          "found": {"type": "string"},
+          "mark": {"enum": ["measured", "worked_out", "assumed", "not_known"]},
+          "where": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+          "move": {"type": "string"},
+          "move_needs_m": {"type": "number"},
+          "check": {"type": "string"},
+          "reference": {"type": "string"},
+          "rule": {"type": "string"}
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["who", "what", "how", "answer"],
+        "properties": {
+          "who": {"type": "string"},
+          "what": {"type": "string"},
+          "how": {"type": "string"},
+          "answer": {"type": "string"}
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "plain_name", "product", "date", "licence", "credit"],
+        "properties": {
+          "id": {"type": "string"},
+          "plain_name": {"type": "string"},
+          "product": {"type": "string"},
+          "date": {"type": "string"},
+          "licence": {"type": "string"},
+          "credit": {"type": "string"}
+        }
+      }
+    },
+    "copy": {
+      "type": "object",
+      "required": ["page_1_lead", "page_1_status"],
+      "properties": {
+        "page_1_lead": {"type": "string"},
+        "page_1_status": {"type": "string"}
+      }
+    },
+    "context_conflicts": {"type": "integer"},
+    "context_conflict_note": {"type": "string"}
+  }
+}

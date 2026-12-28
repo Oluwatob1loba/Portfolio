@@ -17,7 +17,7 @@ import os
 import numpy as np
 from osgeo import gdal, ogr, osr
 from shapely import wkt
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 import geo_core
@@ -57,6 +57,23 @@ def _projection_wkt():
     return srs.ExportToWkt()
 
 
+def _finite_or_none(value):
+    """Recursively replace NaN/inf floats with None so the JSON is strict and
+    downstream cards state a gap instead of printing 'nan'."""
+    if isinstance(value, dict):
+        return {key: _finite_or_none(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_finite_or_none(item) for item in value]
+    if isinstance(value, (bool, np.bool_)):
+        return bool(value)
+    if isinstance(value, (float, np.floating)):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    if isinstance(value, np.integer):
+        return int(value)
+    return value
+
+
 def _write_raster(path, array, geotransform, projection, nodata=None):
     rows, cols = array.shape
     driver = gdal.GetDriverByName("GTiff")
@@ -64,38 +81,70 @@ def _write_raster(path, array, geotransform, projection, nodata=None):
     ds.SetGeoTransform(geotransform)
     ds.SetProjection(projection)
     band = ds.GetRasterBand(1)
+    data = np.asarray(array, dtype=np.float32)
     if nodata is not None:
+        # NaN cells (outside the DEM or outside the valid mask) are written
+        # with the nodata value, never as zero.
+        data = np.where(np.isfinite(data), data, float(nodata))
         band.SetNoDataValue(float(nodata))
-    band.WriteArray(np.asarray(array, dtype=np.float32))
+    band.WriteArray(data)
     ds = None
 
 
-def _read_single_polygon(path):
+def _read_single_polygon(path, layer=None, required=True):
     ds = ogr.Open(path)
     if ds is None:
-        raise RuntimeError(f"cannot open {path}")
-    layer = ds.GetLayer()
-    feature = layer.GetNextFeature()
+        if required:
+            raise RuntimeError(f"cannot open {path}")
+        return None
+    source = ds.GetLayerByName(layer) if layer else ds.GetLayer()
+    feature = source.GetNextFeature() if source is not None else None
     if feature is None:
-        raise RuntimeError(f"no feature in {path}")
+        if required:
+            raise RuntimeError(f"no feature in {path}")
+        return None
     return wkt.loads(feature.GetGeometryRef().ExportToWkt())
+
+
+def _read_layer_polygons(path, layer_name):
+    """Polygons of one layer with their attributes. Missing layer -> empty list."""
+    ds = ogr.Open(path)
+    if ds is None:
+        return []
+    layer = ds.GetLayerByName(layer_name)
+    found = []
+    if layer is None:
+        return found
+    for feature in layer:
+        geometry = feature.GetGeometryRef()
+        if geometry is None:
+            continue
+        polygon = wkt.loads(geometry.ExportToWkt())
+        if not polygon.is_valid:
+            polygon = polygon.buffer(0)
+        attrs = {name: feature.GetField(name) for name in ("code", "name") if feature.GetFieldIndex(name) >= 0}
+        found.append({"polygon": polygon, "attrs": attrs})
+    return found
 
 
 def _clean_context(context_polygons, plot_polygon, footprint_polygon):
     """Drop Open Buildings blobs that describe the subject plot itself.
 
     Open Buildings polygons are coarse and often merge the subject building
-    with its open plot. The measured footprint is authoritative for the plot,
-    so any context polygon that materially overlaps the plot or footprint is
-    excluded from obstruction, shadow and morphology calculations.
+    with its open plot. The measured plot is authoritative, so any context
+    polygon that overlaps the plot by more than 2 m2 is excluded, and the
+    same applies to the footprint when one is supplied. Same rule as
+    filter_open_buildings.py.
     """
     cleaned = []
     for polygon in context_polygons:
         if polygon is None or polygon.is_empty:
             continue
-        if polygon.intersects(footprint_polygon):
-            overlap = polygon.intersection(plot_polygon).area
-            if overlap > 2.0 or polygon.intersection(footprint_polygon).area > 2.0:
+        overlap = polygon.intersection(plot_polygon).area
+        if overlap > 2.0:
+            continue
+        if footprint_polygon is not None and polygon.intersects(footprint_polygon):
+            if polygon.intersection(footprint_polygon).area > 2.0:
                 continue
         cleaned.append(polygon)
     return cleaned
@@ -124,9 +173,23 @@ def _local_vertices(csv_path):
 def _sample_dem_to_domain(dem_array, gt, domain):
     """Bilinear sample the DEM onto the domain grid, edge-clipped.
 
+    Nodata cells in the DEM are first replaced by the nearest valid DEM value
+    (flat edge extension), so a DEM clipped to a site mask still gives a
+    continuous ground surface. The caller records the fraction of the domain
+    that lies outside the valid DEM footprint as an explicit assumption.
+
     Returns (ground_array, outside_fraction).
     """
+    from scipy import ndimage
+
     rows, cols = dem_array.shape
+    valid = np.isfinite(dem_array)
+    source = dem_array
+    if not valid.all():
+        _, (nearest_r, nearest_c) = ndimage.distance_transform_edt(
+            ~valid, return_distances=True, return_indices=True
+        )
+        source = dem_array[nearest_r, nearest_c]
     yy, xx = np.mgrid[0:domain.n, 0:domain.n]
     x = domain.x_of(xx)
     y = domain.y_of(yy)
@@ -141,17 +204,19 @@ def _sample_dem_to_domain(dem_array, gt, domain):
     r1 = np.minimum(r0 + 1, rows - 1)
     fc = col_c - c0
     fr = row_c - r0
-    v00 = dem_array[r0, c0]
-    v01 = dem_array[r0, c1]
-    v10 = dem_array[r1, c0]
-    v11 = dem_array[r1, c1]
+    # A domain point is covered only when all four bilinear corners hold DEM data.
+    covered = valid[r0, c0] & valid[r0, c1] & valid[r1, c0] & valid[r1, c1] & ~outside
+    v00 = source[r0, c0]
+    v01 = source[r0, c1]
+    v10 = source[r1, c0]
+    v11 = source[r1, c1]
     ground = (
         v00 * (1 - fc) * (1 - fr)
         + v01 * fc * (1 - fr)
         + v10 * (1 - fc) * fr
         + v11 * fc * fr
     )
-    return ground, float(outside.mean())
+    return ground, float(outside.mean()), float(1.0 - covered.mean())
 
 
 def _terrain_block(cfg, root, plot_polygon, geo_dir):
@@ -181,7 +246,7 @@ def _terrain_block(cfg, root, plot_polygon, geo_dir):
         "flow_accumulation.tif": deriv["flow_accumulation"],
     }
     for name, grid in outputs.items():
-        _write_raster(os.path.join(geo_dir, name), grid, gt, projection)
+        _write_raster(os.path.join(geo_dir, name), grid, gt, projection, nodata=-9999.0)
 
     # cell centres and masks
     yy, xx = np.mgrid[0:rows, 0:cols]
@@ -248,11 +313,24 @@ def _terrain_block(cfg, root, plot_polygon, geo_dir):
 
     plot_w = plot_polygon.bounds[2] - plot_polygon.bounds[0]
     plot_d = plot_polygon.bounds[3] - plot_polygon.bounds[1]
+    valid_cells = int(valid.sum())
+    total_cells = int(valid.size)
+    grid_w = float(cols * cellsize)
+    grid_h = float(rows * cellsize)
     terrain = {
         "available": True,
         "cell_size_m": float(cellsize),
         "grid_cols": int(cols),
         "grid_rows": int(rows),
+        "grid_extent_w_m": grid_w,
+        "grid_extent_h_m": grid_h,
+        "valid_cells": valid_cells,
+        "total_cells": total_cells,
+        "valid_fraction": float(valid_cells / total_cells) if total_cells else 0.0,
+        "valid_area_m2": float(valid_cells * cellsize * cellsize),
+        "nodata_pct": float((1.0 - valid_cells / total_cells) * 100.0) if total_cells else 0.0,
+        "plot_area_m2": float(plot_polygon.area),
+        "valid_minus_plot_m2": float(valid_cells * cellsize * cellsize - plot_polygon.area),
         "plot_width_cells": float(plot_w / cellsize),
         "plot_depth_cells": float(plot_d / cellsize),
         "elevation_min_m": float(elev_buf.min()),
@@ -263,6 +341,10 @@ def _terrain_block(cfg, root, plot_polygon, geo_dir):
         "slope_max_deg": float(slope_buf.max()),
         "slope_median_deg": float(np.median(slope_buf)),
         "slope_plot_mean_deg": float(slope_plot.mean()) if slope_plot is not None else None,
+        "plot_fall_m": (
+            round(float(np.tan(np.radians(float(slope_plot.mean()))) * max(plot_w, plot_d)), 1)
+            if slope_plot is not None and np.isfinite(slope_plot).any() else None
+        ),
         "slope_plot_max_deg": float(slope_plot.max()) if slope_plot is not None else None,
         "flat_fraction_pct": float((slope_buf < 2.0).mean() * 100.0),
         "aspect_sector_pct": aspect_hist,
@@ -283,20 +365,22 @@ def _terrain_block(cfg, root, plot_polygon, geo_dir):
     return terrain, deriv, array, gt
 
 
-def _build_domain(cfg, geo, root, plot_polygon, footprint_polygon, context_polygons, dem_block):
+def _build_domain(cfg, geo, root, plot_polygon, footprint_polygon, existing_polygons, context_polygons, dem_block):
     cx, cy = plot_polygon.centroid.x, plot_polygon.centroid.y
     radius = max(float(geo["horizon_radius_m"]), float(geo["viewshed_radius_m"]))
     domain = geo_core.SurfaceDomain(cx, cy, radius, 1.0)
     outside_fraction = 0.0
+    missing_fraction = 0.0
     dem_edge_extended = False
     if dem_block is not None and dem_block[0].get("available"):
         terrain, deriv, dem_array, gt = dem_block
-        ground, outside_fraction = _sample_dem_to_domain(dem_array, gt, domain)
+        ground, outside_fraction, missing_fraction = _sample_dem_to_domain(dem_array, gt, domain)
         domain.ground = ground
-        dem_edge_extended = outside_fraction > 0.0
+        dem_edge_extended = missing_fraction > 0.0
     else:
         domain.ground = np.zeros((domain.n, domain.n), dtype=float)
-    own = [footprint_polygon]
+    # On-site mass: the proposed footprint (if any) plus traced existing buildings.
+    own = ([footprint_polygon] if footprint_polygon is not None else []) + list(existing_polygons)
     nearby_context = [
         p for p in context_polygons
         if p.distance(Point(cx, cy)) <= radius + 30.0
@@ -314,10 +398,12 @@ def _build_domain(cfg, geo, root, plot_polygon, footprint_polygon, context_polyg
         "n": int(domain.n),
         "dem_edge_extended": dem_edge_extended,
         "dem_outside_fraction": float(outside_fraction),
+        "dem_missing_fraction": float(missing_fraction),
+        "on_site_buildings": len(own),
     }
 
 
-def _site_grid(plot_polygon, footprint_polygon, resolution_m):
+def _site_grid(plot_polygon, footprint_polygon, existing_polygons, resolution_m):
     from shapely import contains_xy
 
     minx, miny, maxx, maxy = plot_polygon.bounds
@@ -325,13 +411,21 @@ def _site_grid(plot_polygon, footprint_polygon, resolution_m):
     ys = np.arange(miny + resolution_m / 2, maxy, resolution_m)
     xx, yy = np.meshgrid(xs, ys)
     inside = contains_xy(plot_polygon, xx.ravel(), yy.ravel())
-    in_building = contains_xy(footprint_polygon, xx.ravel(), yy.ravel())
-    open_mask = inside & ~in_building
+    in_building = (
+        contains_xy(footprint_polygon, xx.ravel(), yy.ravel())
+        if footprint_polygon is not None
+        else np.zeros(xx.size, dtype=bool)
+    )
+    in_existing = np.zeros(xx.size, dtype=bool)
+    for polygon in existing_polygons:
+        in_existing |= contains_xy(polygon, xx.ravel(), yy.ravel())
+    open_mask = inside & ~in_building & ~in_existing
     return {
         "xs": xx.ravel(),
         "ys": yy.ravel(),
         "inside": inside,
         "in_building": in_building,
+        "in_existing": in_existing,
         "open": open_mask,
         "resolution_m": resolution_m,
         "shape": xx.shape,
@@ -340,7 +434,7 @@ def _site_grid(plot_polygon, footprint_polygon, resolution_m):
 
 
 def _solar_block(cfg, geo, root, domain, site_grid, plot_polygon, footprint_polygon,
-                 context_polygons, lat, lon, geo_dir, projection):
+                 existing_polygons, zones, context_polygons, lat, lon, geo_dir, projection):
     tz = float(geo["timezone_offset_hours"])
     heights = [float(h) for h in geo["scenario_building_heights_m"]]
     primary = float(geo["primary_scenario_height_m"])
@@ -403,9 +497,14 @@ def _solar_block(cfg, geo, root, domain, site_grid, plot_polygon, footprint_poly
     relative_grid[open_mask] = primary_result["relative"]
     sunlit_grid[open_mask] = primary_result["sunlit"]
     svf_grid[open_mask] = primary_result["svf"]
-    _write_raster(os.path.join(geo_dir, "solar_access_relative.tif"), relative_grid, gt, projection, nodata=-9999.0)
-    _write_raster(os.path.join(geo_dir, "solar_access_hours.tif"), sunlit_grid, gt, projection, nodata=-9999.0)
-    _write_raster(os.path.join(geo_dir, "svf_site.tif"), svf_grid, gt, projection, nodata=-9999.0)
+    # The site grid is built south-to-north (row 0 = miny), while the
+    # geotransform is north-up. Flip rows or the rasters render mirrored.
+    def north_up(grid):
+        return np.flipud(grid)
+
+    _write_raster(os.path.join(geo_dir, "solar_access_relative.tif"), north_up(relative_grid), gt, projection, nodata=-9999.0)
+    _write_raster(os.path.join(geo_dir, "solar_access_hours.tif"), north_up(sunlit_grid), gt, projection, nodata=-9999.0)
+    _write_raster(os.path.join(geo_dir, "svf_site.tif"), north_up(svf_grid), gt, projection, nodata=-9999.0)
 
     # facade exposure at the open cell nearest the plot centroid
     cx, cy = plot_polygon.centroid.x, plot_polygon.centroid.y
@@ -421,10 +520,12 @@ def _solar_block(cfg, geo, root, domain, site_grid, plot_polygon, footprint_poly
         }
 
     # shadow snapshots (flat-ground projection of building blocks)
-    all_polygons = [footprint_polygon] + [
+    on_site = ([footprint_polygon] if footprint_polygon is not None else []) + list(existing_polygons)
+    all_polygons = on_site + [
         p for p in context_polygons if p.distance(Point(cx, cy)) <= 160.0
     ]
-    open_plot = plot_polygon.difference(footprint_polygon)
+    on_site_union = unary_union(on_site) if on_site else Polygon()
+    open_plot = plot_polygon.difference(on_site_union) if on_site else plot_polygon
     shadow_specs = [
         ("winter_0900", 12, 21, 9.0, "Winter solstice 09:00"),
         ("winter_1200", 12, 21, 12.0, "Winter solstice 12:00"),
@@ -432,6 +533,7 @@ def _solar_block(cfg, geo, root, domain, site_grid, plot_polygon, footprint_poly
         ("equinox_1200", 3, 20, 12.0, "Equinox 12:00"),
     ]
     shadow_results = []
+    shadow_unions = {}
     domain_gt = (domain.xmin, domain.res, 0.0, domain.ymax, 0.0, -domain.res)
     for name, month, day_num, clock, label in shadow_specs:
         sun_elev, sun_az = geo_core.sun_position_for_date(lat, lon, month, day_num, clock, tz)
@@ -444,19 +546,58 @@ def _solar_block(cfg, geo, root, domain, site_grid, plot_polygon, footprint_poly
         if union is not None:
             mask = geo_core.rasterise_polygons(domain, [union])
             plot_shadow = union.intersection(open_plot).area
-            building_shadow = union.intersection(footprint_polygon).area
+            building_shadow = union.intersection(footprint_polygon).area if footprint_polygon is not None else 0.0
         else:
             plot_shadow = 0.0
             building_shadow = 0.0
+        shadow_unions[name] = union
         _write_raster(os.path.join(geo_dir, f"shadow_{name}.tif"), mask, domain_gt, projection)
-        shadow_results.append({
+        row = {
             "name": name,
             "label": label,
             "solar_elevation_deg": sun_elev,
             "solar_azimuth_deg": sun_az,
             "plot_shadow_fraction": float(plot_shadow / open_plot.area) if open_plot.area else 0.0,
-            "building_shadow_fraction": float(building_shadow / footprint_polygon.area) if footprint_polygon.area else 0.0,
-        })
+        }
+        if footprint_polygon is not None:
+            row["building_shadow_fraction"] = (
+                float(building_shadow / footprint_polygon.area) if footprint_polygon.area else 0.0
+            )
+        shadow_results.append(row)
+
+    # placement zones: solar, sky, shadow and existing-building cover per zone
+    from shapely import contains_xy
+
+    open_xs, open_ys = xs, ys
+    zone_rows = []
+    for zone in zones:
+        polygon = zone["polygon"]
+        inside_zone = contains_xy(polygon, open_xs, open_ys)
+        rel = primary_result["relative"][inside_zone]
+        svf_vals = primary_result["svf"][inside_zone]
+        w_sun = primary_result["winter_sunlit"][inside_zone]
+        zone_open = polygon.difference(on_site_union) if on_site else polygon
+        row = {
+            "code": zone["attrs"].get("code", ""),
+            "name": zone["attrs"].get("name", ""),
+            "area_m2": float(polygon.area),
+            "open_area_m2": float(zone_open.area),
+            "existing_cover_pct": float(max(0.0, (1.0 - zone_open.area / polygon.area) * 100.0)) if polygon.area else 0.0,
+            "open_cells": int(inside_zone.sum()),
+            "solar_access_mean": float(rel.mean()) if rel.size else None,
+            "solar_access_p05": float(np.percentile(rel, 5)) if rel.size else None,
+            "winter_sunlit_mean": float(w_sun.mean()) if w_sun.size else None,
+            "svf_mean": float(svf_vals.mean()) if svf_vals.size else None,
+            "shadow_pct": {
+                item["name"]: (
+                    float(union.intersection(zone_open).area / zone_open.area * 100.0)
+                    if (union is not None and zone_open.area) else 0.0
+                )
+                for item in shadow_results
+                for union in [shadow_unions[item["name"]]]
+            },
+        }
+        zone_rows.append(row)
 
     # sun path data for the atlas: solstices and equinox at hourly steps
     sun_paths = {}
@@ -473,9 +614,17 @@ def _solar_block(cfg, geo, root, domain, site_grid, plot_polygon, footprint_poly
             "azimuth_deg": path_az[keep].tolist(),
         }
 
+    noon_elevation_deg = {
+        label: round(float(max(values["elevation_deg"])), 1)
+        for label, values in sun_paths.items() if values.get("elevation_deg")
+    }
     return {
         "available": True,
-        "context_included": bool(context_polygons),
+        "noon_elevation_deg": noon_elevation_deg,
+        "noon_highest_deg": max(noon_elevation_deg.values()) if noon_elevation_deg else None,
+        "noon_lowest_deg": min(noon_elevation_deg.values()) if noon_elevation_deg else None,
+        "context_included": bool(context_polygons or existing_polygons),
+        "existing_buildings_modelled": len(existing_polygons),
         "terrain_included": bool(domain.ground.any()),
         "latitude_deg": float(lat),
         "longitude_deg": float(lon),
@@ -486,10 +635,20 @@ def _solar_block(cfg, geo, root, domain, site_grid, plot_polygon, footprint_poly
             "Neighbouring and existing building heights are not surveyed. "
             f"The primary scenario assumes {primary:.0f} m (about two storeys); "
             "the scenario sweep shows the sensitivity band."
-            + ("" if context_polygons else " No context building geometry supplied: only the subject building is modelled, on flat ground.")
+            + (
+                ""
+                if (context_polygons or existing_polygons)
+                else " No context building geometry supplied: only the subject building is modelled, on flat ground."
+            )
+            + (
+                ""
+                if footprint_polygon is not None
+                else " No proposed footprint supplied: the plot is read as open ground around the existing buildings."
+            )
         ),
         "primary": scenario_rows[heights.index(primary)],
         "scenarios": scenario_rows,
+        "zones": zone_rows,
         "facade_exposure": facade,
         "shadows": shadow_results,
         "sun_paths": sun_paths,
@@ -556,7 +715,8 @@ def _viewshed_block(geo, domain, site_grid, plot_polygon, lat, lon, geo_dir, pro
     )
     svf_map = geo_core.sky_view_factor(horizon_grid).reshape(gx.shape)
     svf_gt = (cx - window / 2, map_res, 0.0, cy + window / 2, 0.0, -map_res)
-    _write_raster(os.path.join(geo_dir, "svf_map.tif"), svf_map, svf_gt, projection)
+    # offsets increase northwards, so flip to match the north-up geotransform
+    _write_raster(os.path.join(geo_dir, "svf_map.tif"), np.flipud(svf_map), svf_gt, projection)
 
     return {
         "available": True,
@@ -592,9 +752,10 @@ def _morphology_block(cfg, geo, domain, plot_polygon, footprint_polygon, context
             continue
         if polygon.centroid.within(plot_polygon):
             continue
-        overlap = polygon.intersection(footprint_polygon).area / max(polygon.area, 1e-9)
-        if overlap > 0.5:
-            continue
+        if footprint_polygon is not None:
+            overlap = polygon.intersection(footprint_polygon).area / max(polygon.area, 1e-9)
+            if overlap > 0.5:
+                continue
         clean.append(polygon)
     if not clean:
         return {"available": False, "reason": "No context building footprints supplied."}
@@ -607,10 +768,11 @@ def _morphology_block(cfg, geo, domain, plot_polygon, footprint_polygon, context
     image = Image.new("L", (domain.n, domain.n), 0)
     draw = ImageDraw.Draw(image)
     for polygon in clean:
-        coords = list(polygon.exterior.coords)
-        pixels = [((x - domain.xmin) / domain.res, (domain.ymax - y) / domain.res) for x, y in coords]
-        if len(pixels) >= 3:
-            draw.polygon(pixels, fill=1)
+        for part in geo_core.polygon_parts(polygon):
+            coords = list(part.exterior.coords)
+            pixels = [((x - domain.xmin) / domain.res, (domain.ymax - y) / domain.res) for x, y in coords]
+            if len(pixels) >= 3:
+                draw.polygon(pixels, fill=1)
     context_mask = np.asarray(image, dtype=float)
     disk = geo_core._disk_mask(domain, buffer_radius)
     coverage = float((context_mask * disk).sum() / max(disk.sum(), 1))
@@ -630,7 +792,36 @@ def _morphology_block(cfg, geo, domain, plot_polygon, footprint_polygon, context
     return morphology
 
 
+def _zone_terrain(zone_items, dem_block):
+    """Mean elevation and slope inside each zone, from the supplied DEM only."""
+    if not zone_items or dem_block is None or not dem_block[0].get("available"):
+        return [{} for _ in zone_items]
+    terrain, deriv, array, gt = dem_block
+    rows, cols = array.shape
+    cellsize = float(terrain["cell_size_m"])
+    yy, xx = np.mgrid[0:rows, 0:cols]
+    xc = gt[0] + (xx + 0.5) * cellsize
+    yc = gt[3] - (yy + 0.5) * cellsize
+    valid = np.isfinite(array)
+    from shapely import contains_xy
+
+    out = []
+    for item in zone_items:
+        mask = contains_xy(item["polygon"], xc, yc) & valid
+        if mask.any():
+            out.append({
+                "mean_elevation_m": float(array[mask].mean()),
+                "min_elevation_m": float(array[mask].min()),
+                "max_elevation_m": float(array[mask].max()),
+                "mean_slope_deg": float(deriv["slope_deg"][mask].mean()),
+            })
+        else:
+            out.append({})
+    return out
+
+
 def _findings(geo):
+    geo = _finite_or_none(geo)
     findings = []
 
     def add(title, value, grade, method, implication):
@@ -641,19 +832,35 @@ def _findings(geo):
 
     terrain = geo.get("terrain") or {}
     if terrain.get("available"):
-        add(
-            "Context terrain relief",
-            f"{terrain['relief_m']:.1f} m across {terrain['buffer_radius_m']:.0f} m buffer; mean slope {terrain['slope_mean_deg']:.1f} deg",
-            "DERIVED",
-            f"D8/Horn derivatives on {terrain['cell_size_m']:.0f} m DEM",
-            "Coarse terrain sets regional drainage direction; verify plot levels with a level survey before setting floor heights.",
-        )
+        coarse = terrain["cell_size_m"] >= 20.0
+        if terrain.get("slope_mean_deg") is not None:
+            add(
+                "Context terrain relief",
+                (
+                    f"{terrain['relief_m']:.1f} m across the {terrain['valid_area_m2']:,.0f} m2 valid DEM "
+                    f"(plot plus {terrain['valid_minus_plot_m2']:,.0f} m2); mean slope {terrain['slope_mean_deg']:.1f} deg"
+                ),
+                "DERIVED",
+                (
+                    f"D8/Horn derivatives on {terrain['cell_size_m']:.0f} m DEM; "
+                    f"{terrain['nodata_pct']:.0f}% of the {terrain['grid_extent_w_m']:.0f} x {terrain['grid_extent_h_m']:.0f} m grid is nodata"
+                ),
+                (
+                    "Coarse terrain sets regional drainage direction; verify plot levels with a level survey before setting floor heights."
+                    if coarse else
+                    "Terrain sets the local fall across the plot; verify levels with a level survey before setting finished-floor heights."
+                ),
+            )
         add(
             "Plot-scale terrain resolution",
             f"Plot spans {terrain['plot_width_cells']:.1f} x {terrain['plot_depth_cells']:.1f} DEM cells",
-            "GAP",
+            "GAP" if coarse else "DERIVED / INDICATIVE",
             f"DEM cell {terrain['cell_size_m']:.0f} m vs plot width",
-            "Plot micro-topography is below DEM resolution; no plot-scale slope or ponding claim is made from the DEM.",
+            (
+                "Plot micro-topography is below DEM resolution; no plot-scale slope or ponding claim is made from the DEM."
+                if coarse else
+                "The terrain grid is interpolated from the supplied DEM, not a level survey; treat plot levels and ponding as indicative."
+            ),
         )
         if terrain.get("lowest_point"):
             add(
@@ -666,36 +873,51 @@ def _findings(geo):
     solar = geo.get("solar") or {}
     if solar.get("available"):
         primary = solar["primary"]
-        add(
-            "Open-plot solar access (annual)",
-            f"{primary['solar_access_relative_mean']*100:.0f}% of unobstructed clear-sky direct exposure",
-            "DERIVED / SCENARIO",
-            f"Horizon ray-marching, {primary['height_m']:.0f} m scenario height",
-            "Direct sun is adequate for daylight; the limiting factor is summer east/west gain, not total access.",
-        )
-        add(
-            "Winter solstice direct sun on open plot",
-            f"{primary['winter_sunlit_hours_mean']:.1f} of {primary['winter_daylight_hours']:.1f} daylight hours",
-            "DERIVED / SCENARIO",
-            "Hourly sun path vs horizon profile, 21 December",
-            "Check which facade receives the limited winter sun and keep that side open.",
-        )
-        add(
-            "Sky view factor at plot",
-            f"SVF {primary['svf_mean']:.2f} (0 = enclosed, 1 = open sky)",
-            "DERIVED / SCENARIO",
-            "Horizon profile over 72 azimuths",
-            "Sky exposure is moderate; upper-floor daylight and night cooling are viable.",
-        )
+        if primary.get("solar_access_relative_mean") is not None:
+            add(
+                "Open-plot solar access (annual)",
+                f"{primary['solar_access_relative_mean']*100:.0f}% of unobstructed clear-sky direct exposure",
+                "DERIVED / SCENARIO",
+                f"Horizon ray-marching, {primary['height_m']:.0f} m scenario height",
+                "Direct sun is adequate for daylight; the limiting factor is summer east/west gain, not total access.",
+            )
+        if primary.get("winter_sunlit_hours_mean") is not None and primary.get("winter_daylight_hours") is not None:
+            add(
+                "Winter solstice direct sun on open plot",
+                f"{primary['winter_sunlit_hours_mean']:.1f} of {primary['winter_daylight_hours']:.1f} daylight hours",
+                "DERIVED / SCENARIO",
+                "Hourly sun path vs horizon profile, 21 December",
+                "Check which facade receives the limited winter sun and keep that side open.",
+            )
+        if primary.get("svf_mean") is not None:
+            svf_value = primary["svf_mean"]
+            add(
+                "Sky view factor at plot",
+                f"SVF {svf_value:.2f} (0 = enclosed, 1 = open sky)",
+                "DERIVED / SCENARIO",
+                "Horizon profile over 72 azimuths",
+                (
+                    "Sky exposure is high; upper-floor daylight and night cooling are viable."
+                    if svf_value >= 0.8 else
+                    "Sky exposure is moderate; upper-floor daylight and night cooling are viable."
+                    if svf_value >= 0.5 else
+                    "Sky exposure is low; rely on reflected light and keep upper openings toward the most open azimuth."
+                ),
+            )
     viewshed = geo.get("viewshed") or {}
     if viewshed.get("available"):
-        add(
-            "Visible area from plot boundary",
-            f"{viewshed['visible_area_fraction']*100:.0f}% of {viewshed['viewshed_radius_m']:.0f} m radius visible; mean distance {viewshed['mean_visible_distance_m']:.0f} m",
-            "DERIVED / SCENARIO",
-            "Radial viewshed sweep from plot boundary observers at 1.6 m",
-            "Outlook is enclosed by buildings and terrain; design upper-floor views rather than ground-level prospect.",
-        )
+        if viewshed.get("visible_area_fraction") is not None and viewshed.get("mean_visible_distance_m") is not None:
+            add(
+                "Visible area from plot boundary",
+                f"{viewshed['visible_area_fraction']*100:.0f}% of {viewshed['viewshed_radius_m']:.0f} m radius visible; mean distance {viewshed['mean_visible_distance_m']:.0f} m",
+                "DERIVED / SCENARIO",
+                "Radial viewshed sweep from plot boundary observers at 1.6 m",
+                (
+                    "Outlook is open across the plot; orient shared reading space toward the widest view and screen the exposed edges."
+                    if viewshed["visible_area_fraction"] >= 0.5 else
+                    "Outlook is enclosed by buildings and terrain; design upper-floor views rather than ground-level prospect."
+                ),
+            )
     wind = geo.get("wind") or {}
     if wind.get("available"):
         add(
@@ -705,6 +927,21 @@ def _findings(geo):
             f"{wind['hours']:,} hourly records {wind['period_start']} to {wind['period_end']}",
             "Cross-ventilation should follow the dominant south-westerly breeze; check wind-driven rain on that edge.",
         )
+    zones = (solar or {}).get("zones") or []
+    if len(zones) >= 2:
+        ranked = sorted(
+            [z for z in zones if z.get("solar_access_mean") is not None],
+            key=lambda z: -z["solar_access_mean"],
+        )
+        if len(ranked) >= 2:
+            best, worst = ranked[0], ranked[-1]
+            add(
+                "Placement zone comparison",
+                f"Zone {best['code']} {best['name']} {best['solar_access_mean']*100:.0f}% vs zone {worst['code']} {worst['name']} {worst['solar_access_mean']*100:.0f}% open-ground solar access",
+                "DERIVED / SCENARIO",
+                f"Same horizon model at {solar['primary_scenario_height_m']:.0f} m scenario height, existing buildings only",
+                "Compare zones on open ground, existing-building cover and solar access before fixing a placement; both are alternatives, not one scheme.",
+            )
     morph = geo.get("morphology") or {}
     if morph.get("available"):
         add(
@@ -735,8 +972,12 @@ def run_geo_analysis(cfg, root):
     os.makedirs(geo_dir, exist_ok=True)
     projection = _projection_wkt()
 
+    envelope = os.path.join(root, "06_design", "envelope.gpkg")
     plot_polygon = _read_single_polygon(os.path.join(root, "03_working", "plot_utm31_provisional.gpkg"))
-    footprint_polygon = _read_single_polygon(os.path.join(root, "06_design", "envelope.gpkg"))
+    footprint_polygon = _read_single_polygon(envelope, "BUILDABLE", required=False)
+    existing_items = _read_layer_polygons(envelope, "EXISTING")
+    zone_items = _read_layer_polygons(envelope, "ZONES")
+    existing_polygons = [item["polygon"] for item in existing_items]
     context_polygons = _clean_context(
         _read_context_polygons(os.path.join(root, "03_working", "CTX_buildings.gpkg")),
         plot_polygon, footprint_polygon,
@@ -753,17 +994,27 @@ def run_geo_analysis(cfg, root):
     dem_block = terrain_result if isinstance(terrain_result, tuple) else None
 
     domain, domain_info = _build_domain(
-        cfg, geo, root, plot_polygon, footprint_polygon, context_polygons, dem_block
+        cfg, geo, root, plot_polygon, footprint_polygon, existing_polygons, context_polygons, dem_block
     )
-    site_grid = _site_grid(plot_polygon, footprint_polygon, float(geo["solar_grid_m"]))
+    # Scale the solar sample grid with plot size so a large first-look site
+    # does not spend hours on sub-metre solar ray marching. Small plots keep
+    # the 0.5 m default; an explicit analysis.geo.solar_grid_m still wins.
+    user_geo = (cfg.get("analysis") or {}).get("geo") or {}
+    if user_geo.get("solar_grid_m") is None:
+        minx, miny, maxx, maxy = plot_polygon.bounds
+        extent = max(maxx - minx, maxy - miny)
+        geo["solar_grid_m"] = round(min(8.0, max(0.5, extent / 40.0)), 2)
+    site_grid = _site_grid(plot_polygon, footprint_polygon, existing_polygons, float(geo["solar_grid_m"]))
 
     solar = _solar_block(
-        cfg, geo, root, domain, site_grid, plot_polygon, footprint_polygon,
-        context_polygons, lat, lon, geo_dir, projection,
+        cfg, geo, root, domain, site_grid, plot_polygon, footprint_polygon, existing_polygons,
+        zone_items, context_polygons, lat, lon, geo_dir, projection,
     )
+    for row, extra in zip(solar.get("zones", []), _zone_terrain(zone_items, dem_block)):
+        row.update(extra)
     viewshed = _viewshed_block(
         geo, domain, site_grid, plot_polygon, lat, lon, geo_dir, projection,
-        bool(terrain.get("available")), bool(context_polygons),
+        bool(terrain.get("available")), bool(context_polygons or existing_polygons),
     )
     morphology = _morphology_block(cfg, geo, domain, plot_polygon, footprint_polygon, context_polygons)
 
@@ -777,8 +1028,11 @@ def run_geo_analysis(cfg, root):
         else geo["uncertainty_vertex_sigma_measured_m"]
     )
     boundary_local = _local_vertices(os.path.join(root, "05_survey", "plot_vertices.csv"))
-    footprint_coords = np.array(list(footprint_polygon.exterior.coords)[:-1], dtype=float)
-    footprint_local = footprint_coords - np.array([anchor_e, anchor_n])
+    if footprint_polygon is not None:
+        footprint_coords = np.array(list(footprint_polygon.exterior.coords)[:-1], dtype=float)
+        footprint_local = footprint_coords - np.array([anchor_e, anchor_n])
+    else:
+        footprint_local = np.zeros((0, 2), dtype=float)
     mc_geometry = geo_core.monte_carlo_geometry(
         boundary_local, footprint_local, sigma, int(geo["mc_draws"]), int(geo["seed"])
     )
@@ -786,11 +1040,44 @@ def run_geo_analysis(cfg, root):
     if dem_block is not None and terrain.get("available"):
         _, _, dem_array, _ = dem_block
         cellsize = float(terrain["cell_size_m"])
-        clean_dem = np.where(np.isfinite(dem_array), dem_array, np.nanmedian(dem_array))
         mc_terrain = geo_core.monte_carlo_terrain(
-            clean_dem, cellsize, float(geo["uncertainty_dem_sigma_m"]), 100, int(geo["seed"])
+            dem_array, cellsize, float(geo["uncertainty_dem_sigma_m"]), 100, int(geo["seed"])
         )
 
+    dem_res = float(terrain.get("cell_size_m") or 0) if terrain.get("available") else 0.0
+    assumptions = [
+        f"Building heights: scenario {geo['primary_scenario_height_m']:.0f} m (not surveyed); sensitivity over {geo['scenario_building_heights_m']} m.",
+        "Solar geometry: clear-sky direct beam only; no cloud, diffuse or albedo model.",
+        "Shadow maps: flat-ground projection; terrain relief not included.",
+        "Viewshed: terrain and building blocks from 1 m raster; no vegetation.",
+        (
+            "Terrain: coarse DEM cell resolution limits plot-scale interpretation."
+            if dem_res >= 20.0 else
+            f"Terrain: {dem_res:.0f} m DEM grid; plot micro-topography is indicative only, not a level survey."
+        ),
+    ]
+    if terrain.get("available"):
+        assumptions.append(
+            f"Terrain DEM extent: {terrain['grid_extent_w_m']:.0f} x {terrain['grid_extent_h_m']:.0f} m grid; "
+            f"{terrain['valid_cells']:,} of {terrain['total_cells']:,} cells hold data "
+            f"({terrain['valid_area_m2']:,.0f} m2 = plot plus {terrain['valid_minus_plot_m2']:,.0f} m2); "
+            f"{terrain['nodata_pct']:.0f}% of the grid is nodata."
+        )
+        if terrain.get("nodata_filled_cells"):
+            assumptions.append(
+                f"Terrain interpolation: {terrain['nodata_filled_cells']:,} of {terrain['valid_cells']:,} valid DEM cells "
+                f"({terrain['nodata_filled_pct']:.0f}%) were nearest-filled where linear support was undefined."
+            )
+        assumptions.append(
+            "Terrain uncertainty: DEM Monte Carlo adds Gaussian vertical error at the DEM cell size over valid cells only."
+        )
+    assumptions += [
+        "Wind: Open-Meteo 10 m reanalysis; mean speed excludes calm hours (<1 km/h).",
+    ]
+    if domain_info.get("dem_missing_fraction", 0.0) > 0.0:
+        assumptions.append(
+            f"Terrain beyond the DEM data extent: {domain_info['dem_missing_fraction'] * 100:.0f}% of the 1 m analysis domain has no DEM data and is extended at the nearest DEM value; horizon and viewshed beyond the DEM edge are not measured."
+        )
     geo_metrics = {
         "enabled": True,
         "settings": {
@@ -799,12 +1086,23 @@ def run_geo_analysis(cfg, root):
             "primary_scenario_height_m": geo["primary_scenario_height_m"],
             "horizon_radius_m": geo["horizon_radius_m"],
             "viewshed_radius_m": geo["viewshed_radius_m"],
+            "solar_grid_m": geo["solar_grid_m"],
             "seed": geo["seed"],
             "mc_draws": geo["mc_draws"],
         },
         "domain": domain_info,
         "terrain": terrain,
         "solar": solar,
+        "zones": {
+            "available": bool(zone_items),
+            "items": solar.get("zones", []),
+        },
+        "existing": {
+            "available": bool(existing_items),
+            "count": len(existing_items),
+            "area_m2": float(sum(item["polygon"].area for item in existing_items)),
+            "names": [item["attrs"].get("name", "") for item in existing_items],
+        },
         "viewshed": viewshed,
         "morphology": morphology,
         "wind": wind,
@@ -813,18 +1111,12 @@ def run_geo_analysis(cfg, root):
             "terrain": mc_terrain,
             "scenario_sensitivity": solar["scenarios"] if solar.get("available") else [],
         },
-        "assumptions": [
-            f"Building heights: scenario {geo['primary_scenario_height_m']:.0f} m (not surveyed); sensitivity over {geo['scenario_building_heights_m']} m.",
-            "Solar geometry: clear-sky direct beam only; no cloud, diffuse or albedo model.",
-            "Shadow maps: flat-ground projection; terrain relief not included in shadow polygons.",
-            "Viewshed: terrain and building blocks from 1 m surface raster; no vegetation.",
-            "Terrain: DEM cell resolution limits plot-scale interpretation.",
-            "Wind: Open-Meteo 10 m reanalysis archive, not an on-site anemometer.",
-        ],
+        "assumptions": assumptions,
         "findings": _findings({"terrain": terrain, "solar": solar, "viewshed": viewshed,
                                "morphology": morphology, "wind": wind,
                                "uncertainty": {"geometry": mc_geometry}}),
     }
+    geo_metrics = _finite_or_none(geo_metrics)
     out_path = os.path.join(root, "01_field", "geo_metrics.json")
     with open(out_path, "w", encoding="utf-8") as handle:
         json.dump(geo_metrics, handle, indent=2, default=str)

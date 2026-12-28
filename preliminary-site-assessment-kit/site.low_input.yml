@@ -45,6 +45,20 @@ survey:
   drawing_units_per_metre: 1
   local_origin_x: 0.0
   local_origin_y: 0.0
+  sources:
+    dem:
+      plain_name: Ground height
+      product: No terrain grid supplied
+      date: not applicable
+      licence: not applicable
+      credit: Not supplied
+  measured_by: Replace with your name
+  measured_on: Replace with the month
+  measured_with: Map trace or tape
+  measurement_basis: assumed
+  house_status: proposed
+  road_sides:
+    - front
 
 analysis:
   context_cell: null               # no Open Buildings download
@@ -88,4 +102,4 @@ outputs:
 rules:
   general: "rules/general.yml"
   heuristics: "rules/heuristics_library.yml"
-  regulatory: "rules/local_regulatory.yml"
+  regulatory: "rules/lagos_regulatory.yml"

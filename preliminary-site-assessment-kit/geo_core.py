@@ -97,26 +97,29 @@ def fill_sinks(dem, epsilon=1e-4):
     """Priority-flood depression filling (Barnes, Lehman & Mulla 2014).
 
     Returns a copy of ``dem`` with every closed depression raised just enough
-    to drain. NaN cells are treated as nodata and preserved.
+    to drain. NaN cells are treated as nodata and preserved. Every valid cell
+    that touches nodata or the raster edge is an outlet, so a DEM clipped to
+    a site mask (valid data surrounded by nodata) still drains outward
+    instead of returning an all-nodata fill.
     """
     arr = np.array(dem, dtype=float, copy=True)
     rows, cols = arr.shape
     filled = np.full_like(arr, np.nan)
     visited = np.zeros(arr.shape, dtype=bool)
     heap = []
-
-    def push(r, c):
-        if 0 <= r < rows and 0 <= c < cols and not visited[r, c] and np.isfinite(arr[r, c]):
-            visited[r, c] = True
-            filled[r, c] = arr[r, c]
-            heapq.heappush(heap, (arr[r, c], r, c))
-
-    for r in range(rows):
-        push(r, 0)
-        push(r, cols - 1)
-    for c in range(cols):
-        push(0, c)
-        push(rows - 1, c)
+    valid = np.isfinite(arr)
+    invalid_pad = np.pad(~valid, 1, constant_values=True)
+    touches_nodata = (
+        invalid_pad[:-2, 1:-1] | invalid_pad[2:, 1:-1]
+        | invalid_pad[1:-1, :-2] | invalid_pad[1:-1, 2:]
+        | invalid_pad[:-2, :-2] | invalid_pad[:-2, 2:]
+        | invalid_pad[2:, :-2] | invalid_pad[2:, 2:]
+    )
+    outlets = valid & touches_nodata
+    for r, c in zip(*np.nonzero(outlets)):
+        visited[r, c] = True
+        filled[r, c] = arr[r, c]
+        heapq.heappush(heap, (float(arr[r, c]), int(r), int(c)))
 
     while heap:
         level, r, c = heapq.heappop(heap)
@@ -183,7 +186,9 @@ def terrain_derivatives(dem, cellsize):
     replicate the nearest valid value. Returns a dict of 2-D arrays.
     """
     filled = fill_sinks(dem)
-    arr = np.where(np.isfinite(filled), filled, np.nanmedian(filled))
+    finite = np.isfinite(filled)
+    median = float(np.median(filled[finite])) if finite.any() else 0.0
+    arr = np.where(finite, filled, median)
     padded = np.pad(arr, 1, mode="edge")
     z = padded
     dzdx = (
@@ -219,16 +224,21 @@ def terrain_derivatives(dem, cellsize):
     specific_area = np.maximum(accumulation, 1.0) * cellsize
     twi = np.log(specific_area / safe_tan)
     spi = np.log(specific_area * np.maximum(np.tan(slope_rad), 1e-3))
+    # Cells without DEM data carry no derivative: return NaN so rasters can
+    # be written with a nodata value instead of a misleading zero slope.
+    def masked(values):
+        return np.where(finite, values, np.nan)
+
     return {
         "filled": filled,
-        "slope_deg": slope_deg,
-        "aspect_deg": aspect_deg,
-        "curvature": curvature,
-        "tpi": tpi,
+        "slope_deg": masked(slope_deg),
+        "aspect_deg": masked(aspect_deg),
+        "curvature": masked(curvature),
+        "tpi": masked(tpi),
         "flow_direction": direction,
-        "flow_accumulation": accumulation,
-        "twi": twi,
-        "spi": spi,
+        "flow_accumulation": masked(accumulation),
+        "twi": masked(twi),
+        "spi": masked(spi),
     }
 
 
@@ -290,6 +300,17 @@ class SurfaceDomain:
         return self.surface
 
 
+def polygon_parts(geometry):
+    """Yield every Polygon part of a shapely geometry, including MultiPolygon."""
+    if geometry is None or geometry.is_empty:
+        return
+    if geometry.geom_type == "Polygon":
+        yield geometry
+    elif geometry.geom_type in ("MultiPolygon", "GeometryCollection"):
+        for part in geometry.geoms:
+            yield from polygon_parts(part)
+
+
 def rasterise_polygons(domain, polygons, mask=None):
     """Rasterise shapely polygons (UTM coords) into a binary 1 m mask."""
     from PIL import Image, ImageDraw
@@ -301,10 +322,7 @@ def rasterise_polygons(domain, polygons, mask=None):
     for polygon in polygons:
         if polygon is None or polygon.is_empty:
             continue
-        geoms = [polygon] if polygon.geom_type == "Polygon" else list(getattr(polygon, "geoms", []))
-        for geom in geoms:
-            if geom.geom_type != "Polygon":
-                continue
+        for geom in polygon_parts(polygon):
             coords = list(geom.exterior.coords)
             pixels = [
                 ((x - domain.xmin) / domain.res, (domain.ymax - y) / domain.res)
@@ -469,7 +487,6 @@ def viewshed_frequency(domain, observer_x, observer_y, eye_height_m=1.6, radius_
     azimuths = np.arange(azimuth_steps, dtype=float) * (360.0 / azimuth_steps)
     distances = np.arange(domain.res, radius_m + 0.5, domain.res)
     mean_distance = 0.0
-    building_visible_cells = 0.0
     building_total_cells = 0.0
     disk_mask = _disk_mask(domain, radius_m)
     building_total_cells = float(np.sum((domain.building_mask > 0) & disk_mask))
@@ -499,7 +516,6 @@ def viewshed_frequency(domain, observer_x, observer_y, eye_height_m=1.6, radius_
         # distance weighting for mean visible distance
         dist_grid = np.broadcast_to(distances[None, :], visible.shape)
         mean_distance += float(dist_grid[visible].sum())
-        building_visible_cells += float(np.sum((domain.building_mask[rows_vis, cols_vis] > 0)))
         # observer cell
         frequency[int(np.clip(round(domain.row_of(oy)), 0, domain.n - 1)),
                   int(np.clip(round(domain.col_of(ox)), 0, domain.n - 1))] = float(n_obs)
@@ -508,12 +524,17 @@ def viewshed_frequency(domain, observer_x, observer_y, eye_height_m=1.6, radius_
     visible_cells = float(np.sum((frequency > 0) & disk_mask))
     total_cells = float(np.sum(disk_mask))
     total_visible = float(frequency.sum())
+    # frequency was divided by n_obs, so the summed ray-sample distance must
+    # be divided by n_obs as well to give metres per visible sample.
+    building_visible_cells = float(
+        np.sum((frequency > 0) & (domain.building_mask > 0) & disk_mask)
+    )
     stats_out = {
         "observer_count": int(n_obs),
         "visible_area_fraction": visible_cells / total_cells if total_cells else 0.0,
         "mean_visibility_frequency": float(frequency[disk_mask].mean()) if total_cells else 0.0,
         "mean_visible_distance_m": (
-            mean_distance / total_visible if total_visible > 0 else 0.0
+            mean_distance / (total_visible * n_obs) if total_visible > 0 else 0.0
         ),
         "visible_building_fraction": (
             building_visible_cells / building_total_cells if building_total_cells > 0 else 0.0
@@ -599,10 +620,11 @@ def frontal_area_index(polygons, height_m, sector_deg, domain_area_m2):
     for polygon in polygons:
         if polygon is None or polygon.is_empty:
             continue
-        coords = np.array(polygon.exterior.coords, dtype=float)
-        projection = coords[:, 0] * perp_x + coords[:, 1] * perp_y
-        width = float(projection.max() - projection.min())
-        total += width * float(height_m)
+        for part in polygon_parts(polygon):
+            coords = np.array(part.exterior.coords, dtype=float)
+            projection = coords[:, 0] * perp_x + coords[:, 1] * perp_y
+            width = float(projection.max() - projection.min())
+            total += width * float(height_m)
     return total / float(domain_area_m2)
 
 
@@ -734,25 +756,33 @@ def monte_carlo_geometry(boundary_xy, footprint_xy, sigma_m, draws=1000, seed=42
     boundary = np.asarray(boundary_xy, dtype=float)
     footprint = np.asarray(footprint_xy, dtype=float)
     b = boundary[None, :, :] + rng.normal(0.0, sigma_m, size=(draws,) + boundary.shape)
-    f = footprint[None, :, :] + rng.normal(0.0, sigma_m, size=(draws,) + footprint.shape)
     area = _polygon_area(b)
-    f_area = _polygon_area(f)
     frontage = b[..., 0].max(axis=1) - b[..., 0].min(axis=1)
     depth = b[..., 1].max(axis=1) - b[..., 1].min(axis=1)
-    b_xmin, b_xmax = b[..., 0].min(axis=1), b[..., 0].max(axis=1)
-    b_ymin, b_ymax = b[..., 1].min(axis=1), b[..., 1].max(axis=1)
-    f_xmin, f_xmax = f[..., 0].min(axis=1), f[..., 0].max(axis=1)
-    f_ymin, f_ymax = f[..., 1].min(axis=1), f[..., 1].max(axis=1)
+    if footprint.size:
+        f = footprint[None, :, :] + rng.normal(0.0, sigma_m, size=(draws,) + footprint.shape)
+        f_area = _polygon_area(f)
+        f_xmin, f_xmax = f[..., 0].min(axis=1), f[..., 0].max(axis=1)
+        f_ymin, f_ymax = f[..., 1].min(axis=1), f[..., 1].max(axis=1)
+        b_ymin, b_ymax = b[..., 1].min(axis=1), b[..., 1].max(axis=1)
+        b_xmin, b_xmax = b[..., 0].min(axis=1), b[..., 0].max(axis=1)
+        clearances = {
+            "front_clearance_m": b_ymax - f_ymax,
+            "west_clearance_m": f_xmin - b_xmin,
+            "east_clearance_m": b_xmax - f_xmax,
+            "rear_clearance_m": f_ymin - b_ymin,
+        }
+    else:
+        # No proposed footprint: only plot metrics are defined.
+        f_area = np.zeros(draws)
+        clearances = {}
     metrics = {
         "plot_area_m2": area,
         "frontage_m": frontage,
         "depth_m": depth,
         "footprint_area_m2": f_area,
         "footprint_coverage": f_area / area,
-        "front_clearance_m": b_ymax - f_ymax,
-        "west_clearance_m": f_xmin - b_xmin,
-        "east_clearance_m": b_xmax - f_xmax,
-        "rear_clearance_m": f_ymin - b_ymin,
+        **clearances,
     }
     summary = {}
     for key, values in metrics.items():
@@ -763,7 +793,8 @@ def monte_carlo_geometry(boundary_xy, footprint_xy, sigma_m, draws=1000, seed=42
             "p95": float(np.percentile(values, 95)),
         }
         if key in ("plot_area_m2", "footprint_coverage", "front_clearance_m",
-                   "west_clearance_m", "rear_clearance_m", "east_clearance_m"):
+                   "west_clearance_m", "rear_clearance_m", "east_clearance_m",
+                   "frontage_m", "depth_m"):
             counts, edges = np.histogram(values, bins=20)
             summary[key]["hist_edges"] = edges.tolist()
             summary[key]["hist_counts"] = counts.tolist()
@@ -776,14 +807,22 @@ def monte_carlo_geometry(boundary_xy, footprint_xy, sigma_m, draws=1000, seed=42
 
 
 def monte_carlo_terrain(dem, cellsize, sigma_m, draws=100, seed=42):
-    """Perturb DEM elevations with N(0, sigma) and recompute slope/TWI stats."""
+    """Perturb valid DEM elevations with N(0, sigma) and recompute slope/TWI stats.
+
+    Nodata cells stay nodata in every draw and the statistics are taken over
+    the valid cells only, so the nominal value is the mean slope and TWI that
+    the terrain block reports and the spread is the effect of elevation error
+    at the DEM cell size (not at the 1 m analysis grid).
+    """
     rng = np.random.default_rng(seed)
+    valid = np.isfinite(dem)
     base = terrain_derivatives(dem, cellsize)
     slope_base = float(np.nanmean(base["slope_deg"]))
     twi_base = float(np.nanmean(base["twi"]))
     slopes, twis = [], []
     for _ in range(draws):
-        noisy = dem + rng.normal(0.0, sigma_m, size=dem.shape)
+        noise = rng.normal(0.0, sigma_m, size=dem.shape)
+        noisy = np.where(valid, dem + noise, np.nan)
         deriv = terrain_derivatives(noisy, cellsize)
         slopes.append(float(np.nanmean(deriv["slope_deg"])))
         twis.append(float(np.nanmean(deriv["twi"])))
@@ -795,6 +834,12 @@ def monte_carlo_terrain(dem, cellsize, sigma_m, draws=100, seed=42):
         "draws": int(draws),
         "sigma_m": float(sigma_m),
         "seed": int(seed),
+        "cell_size_m": float(cellsize),
+        "valid_cells": int(valid.sum()),
+        "note": (
+            f"Valid DEM cells only ({int(valid.sum())} of {int(valid.size)}); "
+            f"Gaussian vertical error sigma {float(sigma_m):.1f} m added at the {float(cellsize):.0f} m DEM cell size."
+        ),
         "slope_hist_edges": slope_edges.tolist(),
         "slope_hist_counts": slope_counts.tolist(),
         "twi_hist_edges": twi_edges.tolist(),

@@ -9,6 +9,7 @@ import json
 import os
 import re
 import shutil
+import textwrap
 from collections import defaultdict
 
 import numpy as np
@@ -24,6 +25,8 @@ if not _current or not os.path.exists(os.path.join(_current, "header.dxf")):
             break
 
 from osgeo import gdal, ogr, osr
+from shapely import affinity, wkt as shapely_wkt
+from shapely.geometry import LineString, Point, Polygon
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATES = os.path.join(ENGINE, "templates")
@@ -34,6 +37,62 @@ FOLDERS = [
     "05_survey", "06_design", "07_export", "08_layouts/previews",
     "08_layouts/assets", "09_archive",
 ]
+
+
+def side_gap_stats(plot_poly, footprint_poly, samples=101):
+    """True edge-to-edge distances per side, as (minimum, maximum) in metres.
+
+    Each side-facing edge of the house casts outward rays to the plot
+    boundary. The tightest point is what matters for a gap, not the widest
+    corner-to-corner box clearance.
+    """
+    if footprint_poly is None or footprint_poly.is_empty or plot_poly is None:
+        return {}
+    from shapely.geometry.polygon import orient
+
+    house = orient(footprint_poly, sign=1.0)
+    boundary = plot_poly.exterior
+    coords = list(house.exterior.coords)
+    directions = {
+        "front": (0.0, 1.0),
+        "back": (0.0, -1.0),
+        "west": (-1.0, 0.0),
+        "east": (1.0, 0.0),
+    }
+    result = {}
+    for side, (dx, dy) in directions.items():
+        distances = []
+        on_boundary = 0
+        edge_count = 0
+        for p0, p1 in zip(coords, coords[1:]):
+            ex, ey = p1[0] - p0[0], p1[1] - p0[1]
+            length = float(np.hypot(ex, ey))
+            if length < 1e-9:
+                continue
+            # For a counter-clockwise ring the outward normal is (ey, -ex).
+            nx, ny = ey / length, -ex / length
+            if dx * nx + dy * ny < 0.5:
+                continue
+            edge_count += 1
+            for index in range(samples):
+                t = index / float(samples - 1) if samples > 1 else 0.0
+                px = p0[0] + ex * t
+                py = p0[1] + ey * t
+                if boundary.distance(Point(px, py)) < 1e-6:
+                    on_boundary += 1
+                    continue
+                ray = LineString([(px, py), (px + dx * 2000.0, py + dy * 2000.0)])
+                hit = ray.intersection(boundary)
+                if hit.is_empty:
+                    continue
+                parts = getattr(hit, "geoms", [hit])
+                pts = [c for part in parts for c in getattr(part, "coords", [])]
+                distances.append(min(float(np.hypot(c[0] - px, c[1] - py)) for c in pts))
+        if distances:
+            result[side] = (min(distances), max(distances))
+        elif edge_count and on_boundary == edge_count * samples:
+            result[side] = (0.0, 0.0)
+    return result
 
 
 def resolve(path, base=ENGINE):
@@ -79,15 +138,40 @@ def load_config(path):
         assert survey.get("boundary_dxf"), "survey.boundary_dxf is required in dxf mode"
         assert os.path.exists(survey["boundary_dxf"]), "boundary DXF not found"
     else:
-        for key in ("boundary_vertices", "footprint_vertices"):
-            value = survey.get(key)
-            assert isinstance(value, list) and len(value) >= 3, (
-                f"survey.{key} needs at least three {{x_m, y_m}} vertices in manual mode"
+        value = survey.get("boundary_vertices")
+        assert isinstance(value, list) and len(value) >= 3, (
+            "survey.boundary_vertices needs at least three {x_m, y_m} vertices in manual mode"
+        )
+        for item in value:
+            assert isinstance(item, dict) and "x_m" in item and "y_m" in item, (
+                "survey.boundary_vertices vertices need x_m and y_m"
             )
-            for item in value:
+        # A subject building footprint is optional: an open site or a site
+        # whose placement is still being chosen has no proposed footprint yet.
+        footprint = survey.get("footprint_vertices")
+        if isinstance(footprint, list) and len(footprint) >= 3:
+            for item in footprint:
                 assert isinstance(item, dict) and "x_m" in item and "y_m" in item, (
-                    f"survey.{key} vertices need x_m and y_m"
+                    "survey.footprint_vertices vertices need x_m and y_m"
                 )
+            survey["footprint_vertices"] = footprint
+        else:
+            survey["footprint_vertices"] = None
+        # Optional placement zones (alternatives, not parts of one scheme) and
+        # rough existing building outlines traced from map imagery.
+        for key in ("zones", "existing_buildings"):
+            items = survey.get(key) or []
+            assert isinstance(items, list), f"survey.{key} must be a list"
+            for item in items:
+                vertices = item.get("vertices") if isinstance(item, dict) else None
+                assert isinstance(vertices, list) and len(vertices) >= 3, (
+                    f"survey.{key} items need at least three vertices"
+                )
+                for vertex in vertices:
+                    assert "x_m" in vertex and "y_m" in vertex, (
+                        f"survey.{key} vertices need x_m and y_m"
+                    )
+            survey[key] = items
         survey["boundary_dxf"] = None
     assert cfg["analysis"].get("context_cell") is None or os.path.exists(
         cfg["analysis"]["context_cell"]
@@ -165,6 +249,10 @@ def ensure_low_input_inputs(cfg, root):
     survey = cfg["survey"]
     if survey["geometry_source"] != "manual":
         survey["footprint_dxf"] = survey["boundary_dxf"]
+        survey["zones"] = survey.get("zones") or []
+        survey["existing_buildings"] = survey.get("existing_buildings") or []
+        survey["zones_dxf"] = None
+        survey["existing_dxf"] = None
         return cfg
 
     driver = ogr.GetDriverByName("DXF")
@@ -198,14 +286,38 @@ def ensure_low_input_inputs(cfg, root):
             for index in range(len(survey["boundary_vertices"]))
         ],
     )
-    ring = survey["footprint_vertices"] + [survey["footprint_vertices"][0]]
-    footprint_path = write_dxf(
-        "low_input_footprint.dxf", "A-SITE-BLDG",
-        [[(item["x_m"], item["y_m"]) for item in ring]],
-    )
+    footprint_path = None
+    if survey.get("footprint_vertices"):
+        ring = survey["footprint_vertices"] + [survey["footprint_vertices"][0]]
+        footprint_path = write_dxf(
+            "low_input_footprint.dxf", "A-SITE-BLDG",
+            [[(item["x_m"], item["y_m"]) for item in ring]],
+        )
+
+    zones_path = None
+    if survey.get("zones"):
+        zones_path = write_dxf(
+            "low_input_zones.dxf", "A-SITE-ZONE",
+            [
+                [(item["x_m"], item["y_m"]) for item in zone["vertices"] + [zone["vertices"][0]]]
+                for zone in survey["zones"]
+            ],
+        )
+
+    existing_path = None
+    if survey.get("existing_buildings"):
+        existing_path = write_dxf(
+            "low_input_existing.dxf", "A-SITE-EXST",
+            [
+                [(item["x_m"], item["y_m"]) for item in bld + [bld[0]]]
+                for bld in (building["vertices"] for building in survey["existing_buildings"])
+            ],
+        )
 
     survey["boundary_dxf"] = boundary_path
     survey["footprint_dxf"] = footprint_path
+    survey["zones_dxf"] = zones_path
+    survey["existing_dxf"] = existing_path
     survey["boundary_layer"] = "A-SITE-BNDY"
     survey["footprint_layer"] = "A-SITE-BLDG"
     survey["drawing_units_per_metre"] = 1
@@ -226,7 +338,7 @@ def ensure_context_layer(root):
     ds = ogr.GetDriverByName("GPKG").CreateDataSource(path)
     srs = osr.SpatialReference()
     srs.ImportFromEPSG(32631)
-    layer = ds.CreateLayer("CTX_buildings", srs, ogr.wkbPolygon)
+    layer = ds.CreateLayer("CTX_buildings", srs, ogr.wkbMultiPolygon)
     for name, kind in [
         ("confidence", ogr.OFTReal),
         ("area_in_meters", ogr.OFTReal),
@@ -337,7 +449,9 @@ def build_terrain(cfg, root):
     ds = driver.Create(flow_path, cols, rows, 1, gdal.GDT_Float32)
     ds.SetGeoTransform(raster.GetGeoTransform())
     ds.SetProjection(raster.GetProjection())
-    ds.GetRasterBand(1).WriteArray(np.nan_to_num(accumulation, nan=0))
+    flow_band = ds.GetRasterBand(1)
+    flow_band.SetNoDataValue(-9999.0)
+    flow_band.WriteArray(np.where(valid, accumulation, -9999.0))
     ds = None
 
     positive = np.clip(accumulation[np.isfinite(accumulation)], 0, None)
@@ -351,7 +465,9 @@ def build_terrain(cfg, root):
     ds = driver.Create(log_path, cols, rows, 1, gdal.GDT_Byte)
     ds.SetGeoTransform(raster.GetGeoTransform())
     ds.SetProjection(raster.GetProjection())
-    ds.GetRasterBand(1).WriteArray(scaled)
+    log_band = ds.GetRasterBand(1)
+    log_band.SetNoDataValue(0)
+    log_band.WriteArray(scaled)
     ds = None
     print("TERRAIN: D8 flow accumulation written (indicative)", flush=True)
     return resolution
@@ -372,15 +488,52 @@ def collect_metrics(cfg, root):
         for i in range(len(vertices))
     ))
 
+    # The envelope GPKG carries up to three layers: the proposed footprint
+    # (BUILDABLE, optional), placement zones (ZONES) and rough existing
+    # building outlines (EXISTING). Only the plot boundary is mandatory.
     env_ds = ogr.Open(os.path.join(root, "06_design", "envelope.gpkg"))
-    env_layer = env_ds.GetLayer()
-    env_feature = env_layer.GetNextFeature()
-    env_ref = env_feature.GetGeometryRef()
-    env_geom = env_ref.Clone()
-    minx, maxx, miny, maxy = env_geom.GetEnvelope()
+    env_layer = env_ds.GetLayerByName("BUILDABLE")
+    env_feature = env_layer.GetNextFeature() if env_layer is not None else None
     ax, ay = float(survey["anchor_e"]), float(survey["anchor_n"])
-    fx0, fx1, fy0, fy1 = minx - ax, maxx - ax, miny - ay, maxy - ay
-    footprint_w, footprint_d = fx1 - fx0, fy1 - fy0
+    has_footprint = env_feature is not None
+    if has_footprint:
+        env_geom = env_feature.GetGeometryRef().Clone()
+        minx, maxx, miny, maxy = env_geom.GetEnvelope()
+        fx0, fx1, fy0, fy1 = minx - ax, maxx - ax, miny - ay, maxy - ay
+        footprint_w, footprint_d = fx1 - fx0, fy1 - fy0
+        footprint_area = env_geom.GetArea()
+        plot_poly_local = Polygon([(float(v["x_m"]), float(v["y_m"])) for v in vertices])
+        footprint_poly_local = affinity.translate(
+            shapely_wkt.loads(env_geom.ExportToWkt()), xoff=-ax, yoff=-ay
+        )
+        gaps_by_side = side_gap_stats(plot_poly_local, footprint_poly_local)
+    else:
+        fx0 = fx1 = fy0 = fy1 = 0.0
+        footprint_w = footprint_d = None
+        footprint_area = None
+        gaps_by_side = {}
+
+    def layer_items(name):
+        layer = env_ds.GetLayerByName(name)
+        found = []
+        if layer is None:
+            return found
+        definition = layer.GetLayerDefn()
+        field_names = [definition.GetFieldDefn(index).GetName() for index in range(definition.GetFieldCount())]
+        for feature in layer:
+            geometry = feature.GetGeometryRef()
+            values = {key: feature.GetField(key) for key in field_names}
+            found.append({
+                "code": values.get("code") or "",
+                "name": values.get("name") or "",
+                "area_m2": float(geometry.GetArea()) if geometry is not None else 0.0,
+            })
+        return found
+
+    zone_items = layer_items("ZONES")
+    existing_items = layer_items("EXISTING")
+    zone_area = sum(item["area_m2"] for item in zone_items)
+    existing_area = sum(item["area_m2"] for item in existing_items)
 
     contour_path = os.path.join(root, "04_analysis", "contours_utm31.gpkg")
     elevations = []
@@ -406,6 +559,45 @@ def collect_metrics(cfg, root):
     warped_dem = os.path.join(root, "04_analysis", "DEM_utm31.tif")
     dem_ds = gdal.Open(warped_dem) if os.path.exists(warped_dem) else None
     dem_res = float(dem_ds.GetGeoTransform()[1]) if dem_ds is not None else None
+    dem_stats = {
+        "dem_cols": 0, "dem_rows": 0, "dem_cells": 0, "dem_valid_cells": 0,
+        "dem_valid_fraction": 0.0, "dem_valid_area_m2": 0.0,
+        "dem_extent_w_m": 0.0, "dem_extent_h_m": 0.0,
+    }
+    if dem_ds is not None:
+        dem_array = dem_ds.ReadAsArray().astype(float)
+        dem_nodata = dem_ds.GetRasterBand(1).GetNoDataValue()
+        if dem_nodata is not None:
+            dem_array = np.where(dem_array == dem_nodata, np.nan, dem_array)
+        dem_valid = np.isfinite(dem_array)
+        dem_gt = dem_ds.GetGeoTransform()
+        dem_stats = {
+            "dem_cols": int(dem_ds.RasterXSize),
+            "dem_rows": int(dem_ds.RasterYSize),
+            "dem_cells": int(dem_array.size),
+            "dem_valid_cells": int(dem_valid.sum()),
+            "dem_valid_fraction": float(dem_valid.mean()) if dem_array.size else 0.0,
+            "dem_valid_area_m2": float(dem_valid.sum() * abs(dem_gt[1] * dem_gt[5])),
+            "dem_extent_w_m": float(dem_ds.RasterXSize * abs(dem_gt[1])),
+            "dem_extent_h_m": float(dem_ds.RasterYSize * abs(dem_gt[5])),
+        }
+    dem_valid_pct = dem_stats["dem_valid_fraction"] * 100.0
+    dem_extent_w = dem_stats["dem_extent_w_m"]
+    dem_extent_h = dem_stats["dem_extent_h_m"]
+    dem_cols = dem_stats["dem_cols"]
+    dem_rows = dem_stats["dem_rows"]
+    # Optional sidecar written by the input builder: how many DEM cells were
+    # filled from the nearest sample because linear interpolation had no support.
+    dem_meta = {}
+    dem_meta_path = os.path.splitext(analysis.get("dem_tif") or "")[0] + "_meta.json"
+    if analysis.get("dem_tif") and os.path.exists(dem_meta_path):
+        try:
+            with open(dem_meta_path, encoding="utf-8") as handle:
+                dem_meta = json.load(handle) or {}
+        except (OSError, ValueError):
+            dem_meta = {}
+    dem_filled_cells = dem_meta.get("nodata_filled_cells")
+    dem_filled_pct = dem_meta.get("nodata_filled_pct")
     lat, lon = anchor_latlon(ax, ay, project["epsg"])
     years = f"{analysis['wind_start'][:4]}-{analysis['wind_end'][:4]}"
 
@@ -422,7 +614,16 @@ def collect_metrics(cfg, root):
     gaps += ["ABSOLUTE SITE LEVELS", "PHONE GNSS FIX TO +/- 30 m",
              "STATUTORY SETBACK CONFIRMATION"]
     if survey.get("geometry_source") == "manual":
-        gaps = ["BOUNDARY / FOOTPRINT FROM MAP OR TAPE, VERIFY"] + gaps
+        gaps = [
+            "BOUNDARY / FOOTPRINT FROM MAP OR TAPE, VERIFY" if has_footprint
+            else "BOUNDARY FROM MAP TRACE, VERIFY ON SITE"
+        ] + gaps
+        if not has_footprint:
+            gaps.append("PROPOSED BUILDING FOOTPRINT (NOT YET DEFINED)")
+        if existing_items:
+            gaps.append("EXISTING BUILDING OUTLINES FROM SATELLITE IMAGE")
+        if zone_items:
+            gaps.append("PLACEMENT ZONE EDGES FROM MAP TRACE")
         if not analysis.get("context_cell"):
             gaps.append("MAPPED NEIGHBOURING FOOTPRINTS (OPEN BUILDINGS CELL)")
     if analysis["contour_source_effective"] == "none":
@@ -441,15 +642,35 @@ def collect_metrics(cfg, root):
         "vertex_count": len(vertices),
         "frontage_m": frontage,
         "depth_m": depth,
+        "plot_width_m": frontage,
+        "plot_depth_m": depth,
+        "extent_basis": "Axis-aligned extents: width east-west, depth north-south. Not a road frontage.",
         "plot_area_m2": plot_area,
         "footprint_w": footprint_w,
         "footprint_d": footprint_d,
-        "footprint_area_m2": env_geom.GetArea(),
-        "footprint_coverage": env_geom.GetArea() / plot_area if plot_area else 0,
-        "front_clearance_m": -fy1,
-        "west_clearance_m": fx0,
-        "east_clearance_m": max(frontage - fx1, 0),
-        "rear_clearance_m": depth + fy0,
+        "footprint_area_m2": footprint_area,
+        "footprint_coverage": (footprint_area / plot_area) if (footprint_area and plot_area) else None,
+        "front_clearance_m": gaps_by_side.get("front", (None, None))[0],
+        "west_clearance_m": gaps_by_side.get("west", (None, None))[0],
+        "east_clearance_m": gaps_by_side.get("east", (None, None))[0],
+        "rear_clearance_m": gaps_by_side.get("back", (None, None))[0],
+        "gap_front_min_m": gaps_by_side.get("front", (None, None))[0],
+        "gap_front_max_m": gaps_by_side.get("front", (None, None))[1],
+        "gap_back_min_m": gaps_by_side.get("back", (None, None))[0],
+        "gap_back_max_m": gaps_by_side.get("back", (None, None))[1],
+        "gap_west_min_m": gaps_by_side.get("west", (None, None))[0],
+        "gap_west_max_m": gaps_by_side.get("west", (None, None))[1],
+        "gap_east_min_m": gaps_by_side.get("east", (None, None))[0],
+        "gap_east_max_m": gaps_by_side.get("east", (None, None))[1],
+        "has_footprint": has_footprint,
+        "zone_count": len(zone_items),
+        "zone_names": [f"{item['code']} {item['name']}".strip() for item in zone_items],
+        "zone_areas": [item["area_m2"] for item in zone_items],
+        "existing_count": len(existing_items),
+        "existing_area_m2": existing_area,
+        "existing_coverage": (existing_area / plot_area) if plot_area else 0.0,
+        "existing_names": [item["name"] for item in existing_items],
+        "open_area_m2": plot_area - existing_area,
         "contour_count": len(elevations),
         "contour_min": min(elevations) if elevations else 0,
         "contour_max": max(elevations) if elevations else 0,
@@ -472,25 +693,42 @@ def collect_metrics(cfg, root):
         "footprint_layer": survey["footprint_layer"],
         "dem_res_m": dem_res if dem_res is not None else 0,
         "dem_available": dem_res is not None,
+        **dem_stats,
+        "dem_valid_pct": dem_valid_pct,
+        "dem_nodata_filled_cells": dem_filled_cells,
+        "dem_nodata_filled_pct": dem_filled_pct,
+        "dem_source_points": dem_meta.get("source_points"),
         "wind_hours": wind["hours"],
         "wind_mean": wind["mean_kmh"],
+        "wind_mean_all": wind.get("mean_all_kmh", wind["mean_kmh"]),
+        "wind_mean_note": wind.get("mean_note", "mean over non-calm hours (>= 1 km/h)"),
         "wind_calm": wind["calm_pct"],
         "wind_prevailing_deg": wind["prevailing_deg"],
-        "wind_lat": f"{lat:.4f}",
-        "wind_lon": f"{lon:.4f}",
+        "wind_lat": f"{(wind['grid_lat'] if wind.get('grid_lat') is not None else lat):.4f}",
+        "wind_lon": f"{(wind['grid_lon'] if wind.get('grid_lon') is not None else lon):.4f}",
+        "anchor_lat": f"{lat:.4f}",
+        "anchor_lon": f"{lon:.4f}",
         "wind_period": years,
         "street_extent_m": analysis["context_buffer_m"] * 0.3,
         "plot_extent_m": max(frontage, depth) * 1.4,
         "solar_exposure_available": dem_res is not None,
         "solar_move": (
             "Shade east and west glazing; confirm plot-scale shadows with a finer DEM."
-            if dem_res is not None
-            else "Shade east and west glazing from orientation; obtain a DEM before making any shadow claim."
+            if dem_res is not None and dem_res >= 20.0
+            else (
+                "Shade east and west glazing; confirm plot-scale shadows on site."
+                if dem_res is not None
+                else "Shade east and west glazing from orientation; obtain a DEM before making any shadow claim."
+            )
         ),
         "solar_note": (
             "Indicative shading only; no hours-of-sun claim."
-            if dem_res is not None
-            else "Terrain rasters not supplied; no hours-of-sun claim."
+            if dem_res is not None and dem_res >= 20.0
+            else (
+                "Indicative terrain; confirm levels on site."
+                if dem_res is not None
+                else "Terrain rasters not supplied; no hours-of-sun claim."
+            )
         ),
         "water_move": (
             "Protect the low edge for drainage; confirm levels and water table before design."
@@ -515,20 +753,53 @@ def collect_metrics(cfg, root):
     metrics["prevailing_southwest"] = 180 <= metrics["wind_prevailing_deg"] <= 270
     metrics["neighbour_storeys"] = field.get("neighbour_storeys")
     manual = survey.get("geometry_source") == "manual"
-    metrics["geometry_source"] = "MAP/TRACE OR TAPE" if manual else "MEASURED DXF"
-    metrics["boundary_status"] = "OBSERVED / UNVERIFIED" if manual else "MEASURED"
-    metrics["evidence_tier"] = (
-        "LOW INPUT - MAP + TAPE + OBSERVATION" if manual else "MEASURED SURVEY"
+    metrics["geometry_source"] = project.get("geometry_display") or (
+        "MAP/TRACE OR TAPE" if manual else "MEASURED DXF"
     )
-    metrics["observation_lines"] = [
-        f"{key.replace('_', ' ').upper()}  {str(value)[:44]}"
-        for key, value in cfg["observations"].items() if value not in (None, "")
-    ][:8]
+    metrics["boundary_status"] = "OBSERVED / UNVERIFIED" if manual else "MEASURED"
+    metrics["evidence_tier"] = project.get("evidence_tier") or (
+        "LOW INPUT - MAP + TAPE" if manual else "MEASURED SURVEY"
+    )
+    # Source-neutral words for the rulebook: the same rule must read truthfully
+    # whether the boundary came from a measured DXF or from a map trace.
+    metrics["geometry_source_manual"] = manual
+    metrics["geometry_word"] = "Map-traced" if manual else "Measured"
+    metrics["boundary_basis"] = (
+        f"Map-traced boundary, unverified; {metrics['vertex_count']} vertices."
+        if manual else
+        f"Measured boundary layer {survey['boundary_layer']}; {metrics['vertex_count']} vertices."
+    )
+    # Optional note on which sides are measured and which are derived, printed
+    # on the boundary and placement sheets when supplied in project.
+    metrics["boundary_note"] = project.get("boundary_note") or ""
+    metrics["zone_note"] = project.get("zone_note") or ""
+    metrics["context_basis"] = (
+        f"Open Buildings v3, confidence >= {metrics['min_confidence']:.2f}."
+        if metrics["context_count"] else "No mapped context layer supplied."
+    )
+    obs_lines = []
+    for key, value in cfg["observations"].items():
+        if value in (None, ""):
+            continue
+        label = key.replace("_", " ").upper()
+        wrapped = textwrap.wrap(str(value), width=52) or [""]
+        obs_lines.append(f"{label}  {wrapped[0]}")
+        obs_lines.extend(" " * (len(label) + 2) + extra for extra in wrapped[1:])
+    metrics["observation_lines"] = obs_lines[:8]
     metrics["context_status"] = (
         "NOT SUPPLIED - OBSERVED CONTEXT ONLY"
         if not analysis.get("context_cell") else "DERIVED FROM OPEN BUILDINGS"
     )
-    metrics["gap_panel"] = [line[:34] for line in gaps[:10]] + ["", "None is assumed or estimated"]
+    gap_lines = []
+    for gap in gaps:
+        gap_lines.extend(textwrap.wrap(gap, width=34) or [""])
+    metrics["gap_panel"] = gap_lines + [
+        "",
+        f"ALL {len(gaps)} OPEN ITEMS ARE LISTED.",
+        "Each is a survey, trace or DEM gap.",
+        "No value is invented for any of them.",
+    ]
+    metrics["gap_count"] = len(gaps)
 
     interval = float(analysis["contour_interval_m"])
     buffer_m = float(analysis["contour_buffer_m"])
@@ -560,8 +831,13 @@ def collect_metrics(cfg, root):
         metrics["contour_evidence"] = [
             f"{len(elevations)} contour segments at {interval:.0f} m interval.",
             f"Derived from the supplied {dem_res:.0f} m DEM.",
-            f"Extracted within a {radius_m:.0f} m radius;",
-            f"clipped to a {buffer_m:.0f} m plot buffer.",
+            f"Valid DEM extent {dem_extent_w:.0f} x {dem_extent_h:.0f} m,",
+            f"{dem_valid_pct:.0f}% of grid cells with data.",
+            (
+                f"{dem_filled_pct:.0f}% of valid cells nearest-filled."
+                if dem_filled_pct is not None else
+                f"Contours clipped to a {buffer_m:.0f} m plot buffer."
+            ),
         ]
         ladder = [
             f"{level:>2d}  ----------------------"
@@ -572,7 +848,7 @@ def collect_metrics(cfg, root):
         metrics["contour_register"] = (
             "DEM-derived contours",
             f"{len(elevations)} segments; elevations {min(elevations):.0f}-{max(elevations):.0f} m; "
-            f"{radius_m:.0f} m extraction radius",
+            f"valid DEM {dem_extent_w:.0f} x {dem_extent_h:.0f} m",
             "INDICATIVE  /  absolute levels to be surveyed",
         )
     else:
@@ -606,30 +882,68 @@ def collect_metrics(cfg, root):
         metrics["contour_source_name"] = project["contour_source_display"]
 
     if dem_res is not None:
+        coarse_dem = dem_res >= 20.0
         metrics["terrain_evidence"] = [
             "Four hillshades generated from",
-            f"the {dem_res:.0f} m DEM at",
-            "azimuth 135/225, altitude",
-            "30/60 degrees.",
+            f"the {dem_res:.0f} m DEM at azimuth",
+            "135/225, altitude 30/60 degrees.",
+            f"DEM grid {dem_extent_w:.0f} x {dem_extent_h:.0f} m;",
+            f"{dem_valid_pct:.0f}% of grid cells hold data.",
         ]
+        if dem_filled_pct is not None:
+            metrics["terrain_evidence"].append(f"{dem_filled_pct:.0f}% of valid cells nearest-filled.")
         metrics["terrain_panel"] = [
             f"DEM CELL SIZE      {dem_res:>5.0f} m",
+            f"DEM GRID      {dem_cols:>3d} x {dem_rows:<3d} px",
+            f"VALID CELLS   {dem_valid_pct:>3.0f} % of grid",
             "AZIMUTHS       135 / 225 deg",
             "ALTITUDES       30 / 60 deg",
             "",
             "INDICATIVE ONLY.",
-            "This raster is too coarse",
-            "for plot-scale shadow",
-            "or hours-of-sun claims.",
+            (
+                "This raster is too coarse"
+                if coarse_dem else
+                "This grid is interpolated"
+            ),
+            (
+                "for plot-scale shadow"
+                if coarse_dem else
+                "from supplied elevation"
+            ),
+            (
+                "or hours-of-sun claims."
+                if coarse_dem else
+                "points, not a level survey."
+            ),
             "",
             metrics["solar_note"],
         ]
         metrics["terrain_register"] = (
             "Terrain and drainage rasters",
-            f"Four hillshades and flow accumulation on a {dem_res:.0f} m DEM",
-            "INDICATIVE  /  finer DEM required",
+            f"Hillshades, flow, slope and TWI on a {dem_res:.0f} m DEM; valid {dem_extent_w:.0f} x {dem_extent_h:.0f} m",
+            "INDICATIVE  /  finer DEM required" if coarse_dem else "INDICATIVE  /  confirm with level survey",
         )
-        metrics["terrain_source_name"] = "OpenTopography / supplied DEM"
+        metrics["terrain_source_name"] = project.get("contour_source_display") or "OpenTopography / supplied DEM"
+        metrics["drainage_evidence"] = [
+            "D8 steepest-descent flow",
+            f"accumulation on the {dem_res:.0f} m DEM.",
+            f"DEM grid {dem_extent_w:.0f} x {dem_extent_h:.0f} m;",
+            f"{dem_valid_pct:.0f}% of grid cells hold data.",
+            "Cells outside the DEM are not routed.",
+        ]
+        if dem_filled_pct is not None:
+            metrics["drainage_evidence"].append(f"{dem_filled_pct:.0f}% of valid cells nearest-filled.")
+        metrics["drainage_panel"] = [
+            f"DEM CELL SIZE      {dem_res:>5.0f} m",
+            f"DEM GRID      {dem_cols:>3d} x {dem_rows:<3d} px",
+            f"VALID CELLS   {dem_valid_pct:>3.0f} % of grid",
+            "ROUTING           D8 single flow",
+            "",
+            "INDICATIVE ONLY.",
+            "No pipe, gully or flood level",
+            "was observed or supplied.",
+            "Confirm with a drainage survey.",
+        ]
     else:
         metrics["terrain_evidence"] = [
             "TERRAIN RASTERS NOT SUPPLIED.",
@@ -654,6 +968,8 @@ def collect_metrics(cfg, root):
             "GAP  /  finer DEM required",
         )
         metrics["terrain_source_name"] = "terrain rasters not supplied"
+        metrics["drainage_evidence"] = list(metrics["terrain_evidence"])
+        metrics["drainage_panel"] = list(metrics["terrain_panel"])
     return metrics
 
 
@@ -720,6 +1036,50 @@ def synthesize(cfg, metrics, root):
 
     rows = []
     positions = {}
+    # Numbered badges sit inside the plot. The generic edge offsets assume a
+    # rectangular plot; where they fall outside an irregular boundary the
+    # badge is moved to the nearest interior point.
+    with open(os.path.join(root, "05_survey", "plot_vertices.csv"), encoding="utf-8") as handle:
+        plot_ring = [(float(r["x_m"]), float(r["y_m"])) for r in csv.DictReader(handle)]
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import nearest_points
+
+    plot_poly = Polygon(plot_ring)
+    if not plot_poly.is_valid:
+        plot_poly = plot_poly.buffer(0)
+    plot_centre = plot_poly.representative_point()
+    exterior = plot_poly.exterior
+    # Badge radius in ground metres at the tightest printed scale (sheet 01,
+    # panel C). run.py sets badge_radius_m from the view extent; the fallback
+    # keeps the inset positive for direct callers.
+    badge_radius = float(metrics.get("badge_radius_m") or 6.0)
+    inset = badge_radius * 1.15
+
+    def inward_point(candidate, distance):
+        """Move a point perpendicular to its nearest boundary edge, inward."""
+        coords = list(exterior.coords)
+        best = None
+        for (x1, y1), (x2, y2) in zip(coords[:-1], coords[1:]):
+            dx, dy = x2 - x1, y2 - y1
+            length2 = dx * dx + dy * dy
+            if length2 <= 0:
+                continue
+            t = ((candidate.x - x1) * dx + (candidate.y - y1) * dy) / length2
+            t = max(0.0, min(1.0, t))
+            px, py = x1 + t * dx, y1 + t * dy
+            d2 = (candidate.x - px) ** 2 + (candidate.y - py) ** 2
+            if best is None or d2 < best[0]:
+                best = (d2, px, py, x1, y1, x2, y2)
+        if best is None:
+            return candidate
+        _, px, py, x1, y1, x2, y2 = best
+        dx, dy = x2 - x1, y2 - y1
+        length = (dx * dx + dy * dy) ** 0.5 or 1.0
+        nx, ny = -dy / length, dx / length
+        if not plot_poly.contains(Point(px + nx * 0.5, py + ny * 0.5)):
+            nx, ny = -nx, -ny
+        return Point(px + nx * distance, py + ny * distance)
+
     for offset, kind in enumerate(("constraint", "opportunity")):
         for index, rule in enumerate(selected[kind], 1):
             point_id = offset * 5 + index
@@ -727,13 +1087,22 @@ def synthesize(cfg, metrics, root):
             rows.append({
                 "id": str(point_id),
                 "kind": kind,
-                "finding": fmt(rule["finding"]),
-                "evidence": fmt(rule["evidence"]),
-                "design_move": fmt(rule["response"]),
+                "finding": fmt(rule.get("found") or rule["finding"]),
+                "evidence": fmt(rule.get("check") or rule.get("evidence") or ""),
+                "design_move": fmt(rule.get("move") or rule["response"]),
                 "sheet": "09" if kind == "constraint" else "10",
             })
             local_x = 0.8 if kind == "constraint" else max(metrics["frontage_m"] - 0.8, 0.8)
             local_y = -1.2 - (index - 1) * (metrics["depth_m"] - 2.4) / 4
+            candidate = Point(local_x, local_y)
+            if not plot_poly.contains(candidate) or exterior.distance(candidate) < inset:
+                candidate = inward_point(candidate, inset)
+            if not plot_poly.contains(candidate) or exterior.distance(candidate) < inset * 0.98:
+                edge = nearest_points(exterior, candidate)[0]
+                dx, dy = plot_centre.x - edge.x, plot_centre.y - edge.y
+                length = (dx * dx + dy * dy) ** 0.5 or 1.0
+                candidate = Point(edge.x + dx / length * inset, edge.y + dy / length * inset)
+            local_x, local_y = candidate.x, candidate.y
             positions[point_id] = (round(local_x, 2), round(local_y, 2))
 
     with open(os.path.join(root, "01_field", "matrix.csv"), "w", newline="", encoding="utf-8") as handle:
@@ -741,19 +1110,38 @@ def synthesize(cfg, metrics, root):
         writer.writeheader()
         writer.writerows(rows)
 
-    def short(text, limit=44):
-        return text if len(text) <= limit else text[: limit - 1] + "..."
+    def wrap(text, width):
+        words = str(text).split()
+        lines, current = [], ""
+        for word in words:
+            trial = f"{current} {word}".strip()
+            if len(trial) <= width:
+                current = trial
+            else:
+                if current:
+                    lines.append(current)
+                current = word
+        if current:
+            lines.append(current)
+        return lines or [""]
 
     for kind in ("constraint", "opportunity"):
         chosen = selected[kind]
-        # Format the finding before shortening, otherwise raw {metric} braces
-        # leak onto the sheet panels.
-        formatted = [str(r["finding"]).format(**metrics) for r in chosen]
-        metrics[f"{kind}_evidence"] = [short(text, 34) for text in formatted]
-        metrics[f"{kind}_panel"] = (
-            [f"{i:02d}  {short(text, 30)}" for i, text in enumerate(formatted, 1)]
-            + ["", "See Design Response", "Schedule."]
-        )
+        # Format the finding before wrapping, otherwise raw {metric} braces
+        # leak onto the sheet panels. Long findings wrap onto a continuation
+        # line instead of being cut off mid-word.
+        formatted = [str(r.get("found") or r["finding"]).format(**metrics) for r in chosen]
+        evidence_lines = []
+        for text in formatted:
+            evidence_lines.extend(wrap(text, 96))
+        metrics[f"{kind}_evidence"] = evidence_lines[:12]
+        panel_lines = []
+        for index, text in enumerate(formatted, 1):
+            wrapped = wrap(text, 84)
+            number = index if kind == "constraint" else index + 5
+            panel_lines.append(f"{number:02d}  {wrapped[0]}")
+            panel_lines.extend("    " + extra for extra in wrapped[1:])
+        metrics[f"{kind}_panel"] = panel_lines + ["", "See Design Response", "Schedule."]
     sources = sorted({rule.get("source", "general_design_heuristics") for rule in selected["constraint"] + selected["opportunity"]})
     labels = [source.replace("_", " ").upper() for source in sources]
     labels = ["GENERAL DESIGN HEURISTICS LIBRARY" if label == "GENERAL DESIGN HEURISTICS" else label for label in labels]

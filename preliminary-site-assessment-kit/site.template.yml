@@ -17,6 +17,8 @@ project:
   site_line: null
   boundary_source_display: null
   contour_source_display: null
+  boundary_note: null            # optional short note on measured vs traced sides
+  zone_note: null                # optional short note on derived zone edges
 
 survey:
   anchor_e: 0.00                 # measured UTM easting of the NW corner
@@ -27,6 +29,20 @@ survey:
   drawing_units_per_metre: 100
   local_origin_x: 0.0            # DXF local origin mapped to the anchor
   local_origin_y: 0.0
+  # Book evidence fields. Leave measurement details null if not recorded.
+  road_sides: ["front"]          # sides with a road: front, back, north, south, east, west
+  measured_by: null              # who measured the plot
+  measured_on: null              # date of the measurement
+  measured_with: null            # tape or laser
+  house_status: "proposed"       # existing | proposed | drawn
+  measurement_basis: "measured"  # measured | assumed (map estimate)
+  sources:                       # every source used by the book needs all four fields
+    dem:
+      plain_name: null
+      product: null
+      date: null
+      licence: null
+      credit: null
 
 analysis:
   context_cell: "path/to/cell.csv.gz"   # Google Open Buildings S2 cell
@@ -85,4 +101,4 @@ outputs:
 rules:
   general: "rules/general.yml"
   heuristics: "rules/heuristics_library.yml"
-  regulatory: "rules/local_regulatory.yml"
+  regulatory: "rules/lagos_regulatory.yml"

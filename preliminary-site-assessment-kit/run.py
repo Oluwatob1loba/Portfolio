@@ -15,6 +15,7 @@ import sys
 import urllib.request
 
 import engine
+from osgeo import gdal
 
 HERE = engine.ENGINE
 
@@ -62,17 +63,23 @@ def fetch_wind(cfg, root):
     )
     target = os.path.join(root, "02_raw", "climate", "wind_archive.json")
     print("FETCH: Open-Meteo archive", flush=True)
+    # OSGeo4W's default trust store can point at a build path that does not
+    # exist on this machine. Prefer the certifi bundle when it is installed;
+    # fall back to the system store. Verification is never disabled.
+    import ssl
     try:
-        with urllib.request.urlopen(url, timeout=120) as response:
-            payload = response.read()
-    except Exception as exc:
-        # Some OSGeo4W installs carry an expired CA bundle. Retry once without
-        # verification and say so in the log. No value is invented on failure.
-        import ssl
-        print("FETCH: certificate check failed; retrying unverified:", exc, flush=True)
-        context = ssl._create_unverified_context()
+        import certifi
+        context = ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        context = ssl.create_default_context()
+    try:
         with urllib.request.urlopen(url, timeout=120, context=context) as response:
             payload = response.read()
+    except Exception as exc:
+        raise RuntimeError(
+            "Open-Meteo archive fetch failed with certificate verification on: "
+            f"{exc}. Save an archive response and set analysis.wind_json to run offline."
+        ) from exc
     with open(target, "wb") as handle:
         handle.write(payload)
     analysis["wind_json"] = target
@@ -132,7 +139,18 @@ def main():
     tokens = {
         "QGIS_PREFIX": cfg["environment"].get("qgis_prefix") or r"C:\OSGeo4W\apps\qgis",
         "BOUNDARY_DXF": survey["boundary_dxf"],
-        "FOOTPRINT_DXF": survey["footprint_dxf"],
+        "FOOTPRINT_DXF": survey.get("footprint_dxf") or "",
+        "ZONES_DXF": survey.get("zones_dxf") or "",
+        "EXISTING_DXF": survey.get("existing_dxf") or "",
+        "ZONE_META": repr([
+            (zone.get("code") or "", zone.get("name") or "") for zone in survey.get("zones") or []
+        ]),
+        "EXISTING_META": repr([
+            building.get("name") or "" for building in survey.get("existing_buildings") or []
+        ]),
+        "ISSUE": project.get("issue") or "P01",
+        "ISSUE_DATE": project.get("date_display") or "28 NOV 2026",
+        "ISSUE_LINE": project.get("issue_line") or "FIRST LOOK, MADE BEFORE A SURVEY",
         "BOUNDARY_LAYER": survey["boundary_layer"],
         "MANUAL_GEOMETRY": "1" if survey["geometry_source"] == "manual" else "0",
         "BOUNDARY_SOURCE_LABEL": project.get("boundary_source_display")
@@ -209,6 +227,71 @@ def main():
     metrics = engine.collect_metrics(cfg, root)
     if geo_metrics is not None:
         metrics["geo"] = geo_metrics
+
+    # The public kit ships only the book templates, so book mode is the only
+    # mode there. The working engine keeps the legacy sheet mode available.
+    book_only = not os.path.exists(os.path.join(HERE, "templates", "build_all_qgis.py.tpl"))
+    if "--book" in sys.argv or book_only:
+        import book_data
+
+        data = book_data.build_book_data(cfg, metrics, geo_metrics, root)
+        out_path = os.path.join(root, "01_field", "book_data.json")
+        with open(out_path, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, indent=2, ensure_ascii=False)
+        print("BOOK DATA:", out_path, "issues:", len(data["issues"]),
+              "conflicts:", data["context_conflicts"], flush=True)
+        if "--book-pdf" in sys.argv or book_only:
+            import book.book as book_module
+
+            pdf_path = book_module.build_book(data, os.path.join(root, "08_layouts", "book.pdf"))
+            print("BOOK PDF:", pdf_path, flush=True)
+        return
+
+    # View extents scale with the plot so the same twelve sheets frame a
+    # 9 m plot or a 4 ha compound. Values are metres of map height.
+    plot_extent = metrics["plot_extent_m"]
+    # A finer DEM is the subject of the terrain sheets, so their view is
+    # enlarged to frame the DEM extent when it is wider than the plot.
+    terrain_view = 0.0
+    dem_res = metrics.get("dem_res_m") or 0.0
+    if 0 < dem_res < 20.0:
+        try:
+            dem_ds = gdal.Open(os.path.join(root, "04_analysis", "DEM_utm31.tif"))
+            dem_gt = dem_ds.GetGeoTransform()
+            dem_h = dem_ds.RasterYSize * abs(dem_gt[5])
+            dem_w = dem_ds.RasterXSize * abs(dem_gt[1])
+            terrain_view = max(dem_h * 1.15, dem_w / 1.25)
+        except Exception:
+            terrain_view = 0.0
+    tokens.update({
+        "VIEW_PLOT": round(max(26.0, plot_extent), 1),
+        "VIEW_STREET": round(max(80.0, plot_extent * 1.8), 1),
+        "VIEW_DISTRICT": round(max(320.0, plot_extent * 4.0), 1),
+        "VIEW_DENSITY": round(max(145.0, plot_extent * 1.15), 1),
+        "VIEW_CONTOUR": round(max(150.0, plot_extent, terrain_view), 1),
+        "VIEW_WATER": round(max(320.0, plot_extent, terrain_view), 1),
+        "VIEW_SUN": round(max(320.0, plot_extent, terrain_view), 1),
+    })
+    for key in ("PLOT", "STREET", "DISTRICT"):
+        tokens["VIEW_" + key + "_M"] = str(int(round(tokens["VIEW_" + key])))
+    # DEM-derived contours are dense on a small plot; label every second or
+    # fifth level so the sheet stays legible. Surveyed DXF contours keep every
+    # level labelled.
+    if metrics.get("ground_levels_status") == "DEM-DERIVED":
+        label_step = 2 if metrics.get("contour_range_m", 0) < 12 else 5
+        tokens["CONTOUR_LABEL_FLAG"] = "True"
+        tokens["CONTOUR_LABEL_EXPR"] = (
+            f'CASE WHEN to_int("elev") % {label_step} = 0 THEN to_int("elev") END'
+        )
+    else:
+        tokens["CONTOUR_LABEL_FLAG"] = "False"
+        tokens["CONTOUR_LABEL_EXPR"] = "elev"
+    metrics["view_plot_m"] = tokens["VIEW_PLOT"]
+    metrics["view_street_m"] = tokens["VIEW_STREET"]
+    metrics["view_district_m"] = tokens["VIEW_DISTRICT"]
+    # Numbered badge symbol radius is 3.25 mm; sheet 01 panel C is the
+    # tightest printed scale (126 mm map height), so it sets the inset.
+    metrics["badge_radius_m"] = round(3.25 * tokens["VIEW_PLOT"] / 126.0, 2)
 
     with open(os.path.join(root, "05_survey", "plot_vertices.csv"), encoding="utf-8") as handle:
         vertices = list(csv.DictReader(handle))

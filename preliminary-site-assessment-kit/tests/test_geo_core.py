@@ -89,6 +89,18 @@ class TestTerrain(unittest.TestCase):
         deriv = geo_core.terrain_derivatives(dem, 1.0)
         self.assertGreater(float(deriv["twi"][3, 3]), float(deriv["twi"][3, 0]))
 
+    def test_clipped_dem_drains_and_has_finite_slope(self):
+        # valid island surrounded by nodata, like a DEM clipped to a site mask
+        dem = np.full((9, 9), np.nan)
+        dem[2:7, 2:7] = np.array([[10.0 - 0.5 * r for _ in range(5)] for r in range(5)])
+        deriv = geo_core.terrain_derivatives(dem, 1.0)
+        valid = np.isfinite(dem)
+        self.assertTrue(np.all(np.isfinite(deriv["filled"][valid])))
+        self.assertTrue(np.all(np.isfinite(deriv["slope_deg"][valid])))
+        self.assertTrue(np.all(np.isfinite(deriv["twi"][valid])))
+        self.assertTrue(np.all(deriv["filled"][valid] >= dem[valid] - 1e-9))
+        self.assertGreater(float(deriv["flow_accumulation"][valid].max()), 1.0)
+
 
 class TestHorizonAndSky(unittest.TestCase):
     def test_flat_surface_svf_is_one(self):
@@ -159,6 +171,22 @@ class TestViewshed(unittest.TestCase):
             domain, [0.0], [0.0], eye_height_m=1.6, radius_m=30.0
         )
         self.assertLess(stats["visible_area_fraction"], 0.75)
+
+    def test_viewshed_distance_and_building_fraction_are_bounded(self):
+        from shapely.geometry import box
+
+        domain = geo_core.SurfaceDomain(0.0, 0.0, 40.0, 1.0)
+        domain.building_mask = geo_core.rasterise_polygons(
+            domain, [box(-15, 5, 15, 7)]
+        )
+        domain.finalise(12.0)
+        _, stats = geo_core.viewshed_frequency(
+            domain, [-10.0, 10.0], [0.0, 0.0], eye_height_m=1.6, radius_m=30.0
+        )
+        self.assertGreater(stats["mean_visible_distance_m"], 0.0)
+        self.assertLessEqual(stats["mean_visible_distance_m"], 30.0)
+        self.assertGreaterEqual(stats["visible_building_fraction"], 0.0)
+        self.assertLessEqual(stats["visible_building_fraction"], 1.0)
 
 
 class TestMorphologyAndWind(unittest.TestCase):

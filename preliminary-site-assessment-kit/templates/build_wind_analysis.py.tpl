@@ -27,6 +27,8 @@ def main():
     times = data["hourly"]["time"]
     speeds = data["hourly"]["wind_speed_10m"]
     directions = data["hourly"]["wind_direction_10m"]
+    grid_lat = data.get("latitude")
+    grid_lon = data.get("longitude")
 
     with open(CSV_OUT, "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
@@ -74,8 +76,7 @@ def main():
     axes.set_yticklabels(["5%", "10%", "15%", "20%"], fontsize=8, color="#5B6472")
     axes.set_title(
         "{{SITE_NAME}}  |  {{WIND_PERIOD}} hourly wind at 10 m\n"
-        "{{WIND_GRID_DISPLAY}}  |  calm (<1 km/h) excluded: "
-        f"{calm.mean() * 100:.1f}%",
+        f"calm (<1 km/h) excluded: {calm.mean() * 100:.2f}%",
         fontsize=11,
         pad=42,
         color="#15181C",
@@ -100,7 +101,11 @@ def main():
         "valid": int(valid.sum()),
         "calm_pct": round(float(calm.mean() * 100), 2),
         "mean_kmh": round(float(speeds[~calm].mean()), 2),
+        "mean_all_kmh": round(float(speeds.mean()), 2),
+        "mean_note": "mean over non-calm hours (>= 1 km/h)",
         "prevailing_deg": round(prevailing * sector_width, 1),
+        "grid_lat": float(grid_lat) if grid_lat is not None else None,
+        "grid_lon": float(grid_lon) if grid_lon is not None else None,
     }
     summary_path = os.path.join(os.path.dirname(SVG_OUT), "wind_summary.json")
     with open(summary_path, "w", encoding="utf-8") as handle:

@@ -12,10 +12,19 @@ meta:
     No entry is a legal requirement. Numeric values are screening aids, not
     standards. Climate, hemisphere, local code and measured site evidence
     override the library.
+  climate_rule: >-
+    Only entries sourced for hot-humid or tropical climates, or stated as
+    ordinary survey and brief practice, may carry engine_status: active.
+    Winter-sun and northern-hemisphere daylight rules are parked here as
+    research_candidate or needs_metric and never fire in the active rulebook.
+    The active rulebook is rules/general.yml; this file is the back room.
+  primary_source: >-
+    Building Energy Efficiency Guideline for Nigeria (2016) for hot-humid
+    window, shade and ventilation advice; see 09_SOURCES.md W-01 and W-02.
   contribution_rule: >-
     Add one entry per heuristic with a source, a clear verification action and
     an engine_status. Do not add statutory values here; those belong in
-    rules/local_regulatory.yml with a named instrument.
+    rules/lagos_regulatory.yml with a named instrument.
 
 entries:
   - id: H001
@@ -472,7 +481,7 @@ entries:
   - id: H042
     category: privacy_and_outdoor
     heuristic: "Facing habitable-room windows are often separated by about 21 m in UK guidance; blank walls about 12 m."
-    rationale: "Useful as a privacy check, but local values vary widely and are not local statutory rules."
+    rationale: "Useful as a privacy check, but local values vary widely and are not Lagos rules."
     source: "UK residential privacy SPDs"
     reference: "Bristol / Kingston residential design SPDs"
     applies_to: "detached and semi-detached housing"
@@ -633,3 +642,47 @@ entries:
     engine_status: active
     engine_link: G99, O99
     verify: []
+
+  - id: H057
+    category: process
+    heuristic: "A boundary traced from imagery is a hypothesis until it is surveyed."
+    rationale: "Map traces carry image, parallax and closure error that can exceed a metre on long boundaries."
+    source: "Measured drawing practice"
+    reference: "Engine evidence hierarchy"
+    applies_to: "low-input sites without a survey DXF"
+    engine_status: active
+    engine_link: G19
+    verify: ["boundary survey"]
+
+  - id: H058
+    category: planning_and_circulation
+    heuristic: "Fix one placement zone and one footprint before testing coverage, clearance or shadow."
+    rationale: "Alternative zones are options, not a combined scheme; metrics need one chosen volume."
+    source: "Brief development practice"
+    reference: "Engine placement-options workflow"
+    applies_to: "sites where the footprint is not yet defined"
+    engine_status: active
+    engine_link: G20
+    verify: ["client decision on placement zone"]
+
+  - id: H059
+    category: process
+    heuristic: "Treat traced existing buildings as fixed mass only after their outline, condition and use are checked."
+    rationale: "Roof outlines in imagery hide storey count, structure and openings."
+    source: "Existing-buildings survey practice"
+    reference: "Engine evidence hierarchy"
+    applies_to: "sites with existing buildings traced from imagery"
+    engine_status: active
+    engine_link: G22
+    verify: ["existing-building survey"]
+
+  - id: H060
+    category: daylight
+    heuristic: "When no neighbouring footprints are supplied, keep daylight and overlooking checks open."
+    rationale: "An empty context layer is missing evidence, not evidence of an open setting."
+    source: "Daylight and overlooking survey practice"
+    reference: "Essex Design Guide; UK residential privacy SPDs"
+    applies_to: "sites without a mapped context layer"
+    engine_status: active
+    engine_link: O22
+    verify: ["neighbouring building survey"]
