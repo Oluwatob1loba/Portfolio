@@ -1,7 +1,11 @@
 # Preliminary Site Assessment
 
-A 12-page book about one small plot. It says what the plot is like, what helps,
-what limits, what is not known, and what to check before spending money.
+A worked 12-page example of a first site assessment for one small plot, and the
+early kit that made it.
+
+**Status: early.** So far it has only been run inside this project. Use it to
+learn from or to try, with an AI agent you are comfortable working with. Check
+every page against your own plot before you rely on it.
 
 ![Page 1 of the example book](example_page1.png)
 
@@ -12,9 +16,24 @@ what limits, what is not known, and what to check before spending money.
 One A4 PDF in plain words. Page 1 gives the answer. The six middle pages cover
 what is around the plot, its size and shape, its levels, water, sun and air.
 The last pages put everything on one plan, say what to do, list what to check
-and name where every number came from.
+and name where the information came from.
 
-All numbers carry one of four marks:
+## Where it stands
+
+| Works today | Still early |
+|---|---|
+| Plot corners, planned house corners and one map point are enough to run it | You fill in a technical settings file. It does not check for mistakes |
+| Plot size, gaps and sun positions are calculated | Your page 11 answers do not change the book yet |
+| Wind data is downloaded for your map point | Neighbouring buildings and ground height need files you supply |
+| Every page can be printed on A4 | The map zone is fixed. It covers 0 to 6 degrees east, which includes Lagos but not Abuja |
+
+The design advice is drawn from the Building Energy Efficiency Guideline for
+Nigeria (2016) and ordinary practice. It has been worked through on one measured
+plot. Treat it as a starting point, not a design standard.
+
+Not known yet: how long setup takes a newcomer, or where they get stuck.
+
+The findings carry one of four marks:
 
 | Mark | Meaning |
 |---|---|
@@ -27,11 +46,10 @@ All numbers carry one of four marks:
 
 - Windows with OSGeo4W (QGIS, GDAL, Python) and Google Chrome or Edge.
 - One settings file, `site.yml`. Start from `site.example.yml`.
-- Free public data is fetched when needed: Open Buildings, Open-Meteo wind and
-  a terrain grid you supply or point to.
+- Wind data is downloaded from Open-Meteo. Neighbouring buildings (Google Open Buildings) and ground height are optional files that you download and point to.
 
-An AI assistant can fill `site.yml` with you, run the kit and check the pages.
-You supply the measured facts and make the decisions.
+The kit is easiest with an AI agent that can edit `site.yml` and run commands
+with you. You supply the measured facts, check the pages and make the decisions.
 
 ## How to run
 
