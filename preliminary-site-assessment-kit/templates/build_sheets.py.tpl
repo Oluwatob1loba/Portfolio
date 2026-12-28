@@ -591,7 +591,7 @@ SHEETS = [
             "Footprints are outlines only.",
             "No height or use is implied.",
         ],
-        "sources": src("        Google Open Buildings v3, cell 103"),
+        "sources": src("        Google Open Buildings v3"),
         "visual": "density",
     },
     {
@@ -621,7 +621,7 @@ SHEETS = [
             "",
             "Stage 9 deliberately excluded.",
         ],
-        "sources": src("        Google Open Buildings v3, cell 103"),
+        "sources": src("        Google Open Buildings v3"),
         "visual": "density",
     },
     {
@@ -744,8 +744,8 @@ SHEETS = [
             "PREVAILING       225 deg SW",
             "SECTORS                 16",
             "",
-            "SOURCE GRID  WITHHELD N / WITHHELD E",
-            "REQUESTED    WITHHELD N / WITHHELD E",
+            "SOURCE GRID  WITHHELD",
+            "REQUESTED    WITHHELD",
             "",
             "Ventusky animation deliberately",
             "excluded (no plot-level zoom).",

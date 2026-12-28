@@ -61,7 +61,7 @@ SPECS = {
     # build_contours.py is engine-authored, not derived from the original
     # working script: it supports DXF, DEM and ground-levels-not-supplied modes.
     "filter_open_buildings.py": [
-        ('SOURCE = os.path.join(ROOT, "02_raw", "buildings", "103_buildings.csv.gz")',
+        ('SOURCE = os.path.join(ROOT, "02_raw", "buildings", "context_cell.csv.gz")',
          'SOURCE = r"{{CONTEXT_CELL}}"'),
         ('BUFFER_M = 250.0', 'BUFFER_M = {{CONTEXT_BUFFER_M}}'),
         ('MIN_CONFIDENCE = 0.75', 'MIN_CONFIDENCE = {{MIN_CONFIDENCE}}'),

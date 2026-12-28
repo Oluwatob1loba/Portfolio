@@ -39,7 +39,7 @@ Two scripts carry the interactive parts:
   the cursor preview on work rows, the phone menu and the sheet reader on the
   site assessment page. The reader has twelve A2 sheet buttons and seven A3
   diagnostics buttons that switch one embedded PDF frame between
-  `example_output.pdf` and `example_geospatial_atlas.pdf`.
+  a revised public example (previous example files withdrawn).
 - `lightbox.js` opens any figure at full size. Click to open, use `+`, `-` or
   the mouse wheel to zoom, drag to pan, the arrow keys to move between images,
   `0` to fit and Escape to close. Where a vector source exists, a `Sharp PDF`
