@@ -82,6 +82,9 @@ th { font-weight: 600; font-size: 12pt; color: #5A6468; }
 
 .two-col ol { margin: 2mm 0 0; padding-left: 5mm; }
 .two-col li { font-size: 12pt; margin: 0 0 1mm; }
+.legend { margin: 2mm 0 0; }
+.legend-row { display: flex; align-items: center; gap: 2.5mm; margin: 0 0 1.5mm; font-size: 12pt; }
+.legend-row svg { flex: 0 0 auto; display: block; }
 p.small { margin: 2mm 0 0; }
 
 .page.compact h3 { margin: 3mm 0 1mm; }

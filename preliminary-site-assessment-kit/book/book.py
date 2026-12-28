@@ -147,6 +147,44 @@ def source_line(text):
     return f'<p class="small source-line">How we know: {esc(text)}</p>'
 
 
+def legend_row(svg, label):
+    return f'<div class="legend-row">{svg}<span>{esc(label)}</span></div>'
+
+
+def legend_block(data):
+    """Key for every line, fill and badge colour used on the plan drawings."""
+    plot = ('<svg viewBox="0 0 10 6" width="10mm" height="6mm">'
+            '<rect x="0.6" y="0.6" width="8.8" height="4.8" fill="#FBF7EE" stroke="#A8432A" stroke-width="1"/></svg>')
+    house = ('<svg viewBox="0 0 10 6" width="10mm" height="6mm">'
+             '<rect x="0.6" y="0.6" width="8.8" height="4.8" fill="#EBD3C8" stroke="#20262B" stroke-width="1"/></svg>')
+    neighbour = ('<svg viewBox="0 0 10 6" width="10mm" height="6mm">'
+                 '<rect x="0.6" y="0.6" width="8.8" height="4.8" fill="#DEDDD6" stroke="#5A6468" stroke-width="0.7"/></svg>')
+    road = ('<svg viewBox="0 0 10 6" width="10mm" height="6mm">'
+            '<rect x="0.6" y="1.8" width="8.8" height="2.4" fill="#F1F2F0" stroke="#5A6468" stroke-width="0.5"/></svg>')
+    def badge(colour):
+        return ('<svg viewBox="0 0 10 6" width="10mm" height="6mm">'
+                f'<circle cx="5" cy="3" r="2.4" fill="{colour}"/></svg>')
+    if data["book"]["public"]:
+        neighbour_label = "Neighbouring buildings (invented for this example)"
+    elif data["geometry"].get("neighbours"):
+        neighbour_label = "Mapped neighbouring buildings"
+    else:
+        neighbour_label = "Neighbouring buildings (none mapped)"
+    rows = [
+        legend_row(plot, "Plot boundary, drawn in red"),
+        legend_row(house, "Planned house" if data["geometry"].get("house") else "Planned house (none drawn)"),
+        legend_row(neighbour, neighbour_label),
+        legend_row(road, "Road beside the plot"),
+        legend_row(badge("#A8432A"), "Page 9: tight limits (red dot)"),
+        legend_row(badge("#4F7048"), "Page 9: what helps (green dot)"),
+        legend_row(badge("#23677F"), "Page 9: rain and water (blue dot)"),
+        legend_row(badge("#B97A0E"), "Page 9: low east and west sun (ochre dot)"),
+    ]
+    return (col_heading("What the drawings mean")
+            + '<div class="legend">' + "".join(rows) + '</div>'
+            + '<p class="small">North is up on every plan. The bar under each plan shows metres at the printed scale.</p>')
+
+
 def pages(data):
     v = data["values"]
     survey = data["survey"]
@@ -213,19 +251,20 @@ def pages(data):
         '<p class="lead">Each page answers one question. The answer comes first, then a drawing, then what it means for the design.</p>'
         + ('<p class="lead">The marks show what they would mean on a real plot. Nobody measured this one.</p>'
            if invented else '')
-        + f'{col_heading("Every number carries a mark")}'
-        '<ul>'
-        + bullet("Measured. Somebody measured it on site. The book says who, when and with what.", "measured")
-        + bullet("Worked out. Calculated from measurements or from public data.", "worked_out")
-        + bullet("Assumed. A stand-in, so that we could draw. Replace it.", "assumed")
-        + bullet("Not known. Nobody has checked yet. We do not guess.", "not_known")
-        + '</ul>'
         + two_col(
+            col_heading("Every finding carries a mark")
+            + '<ul>'
+            + bullet("Measured. Somebody measured it on site. The book says who, when and with what.", "measured")
+            + bullet("Worked out. Calculated from measurements or from public data.", "worked_out")
+            + bullet("Assumed. A stand-in, so that we could draw. Replace it.", "assumed")
+            + bullet("Not known. Nobody has checked yet. We do not guess.", "not_known")
+            + '</ul>'
+            + legend_block(data),
             col_heading("Six questions")
             + '<ol><li>What is around the plot? Page 3</li><li>What size and shape is it? Page 4</li>'
             '<li>Is the ground level? Page 5</li><li>Where will the water go? Page 6</li>'
-            '<li>Where does the sun hit? Page 7</li><li>Where does the air come from? Page 8</li></ol>',
-            col_heading("Then")
+            '<li>Where does the sun hit? Page 7</li><li>Where does the air come from? Page 8</li></ol>'
+            + col_heading("Then")
             + '<ul><li>Everything on one plan. Page 9</li><li>What to do about it. Page 10</li>'
             '<li>What to check before you spend. Page 11</li>'
             '<li>Where the information came from. Page 12</li></ul>'
