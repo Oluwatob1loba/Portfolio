@@ -221,18 +221,22 @@ def page_6(data, w=178, h=104):
 
 
 def page_7(data, w=178, h=104):
-    parts = _svg_open(w, h, "Sun path")
-    cx, cy, r = 89, 60, 34
-    parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{MUTED}" stroke-width="0.35"/>')
-    parts.append(f'<rect x="{cx-17}" y="{cy-30}" width="34" height="60" fill="{PLOT_FILL}" stroke="{RED}" stroke-width="0.5"/>')
-    parts.append(f'<rect x="{cx-13}" y="{cy-18}" width="26" height="36" fill="{HOUSE_FILL}" stroke="{INK}" stroke-width="0.5"/>')
-    # Low east and west sun bands
-    parts.append(f'<path d="M{cx-r} {cy} A{r} {r} 0 0 0 {cx-r*0.5:.2f} {cy+r*0.866:.2f}" fill="none" stroke="{OCHRE}" stroke-width="3" opacity="0.35"/>')
-    parts.append(f'<path d="M{cx+r*0.5:.2f} {cy+r*0.866:.2f} A{r} {r} 0 0 0 {cx+r} {cy}" fill="none" stroke="{OCHRE}" stroke-width="3" opacity="0.35"/>')
-    parts.append(_text(cx - r + 2, cy + 4, "Low west sun", 2.9, OCHRE_TEXT))
-    parts.append(_text(cx + r - 2, cy + 4, "Low east sun", 2.9, OCHRE_TEXT, "end"))
-    parts.append(_text(cx, cy - r - 4, "Noon sun high all year", 3.0, OCHRE_TEXT, "middle"))
-    parts.append(_north_arrow(w - 9, 12))
+    scale = choose_scale(data, w, h, pad_x=20, pad_y=24)
+    parts, tr, (minx, maxx, miny, maxy) = _frame(data, w, h, scale, "Sun path", show_scale=True)
+    cx, cy = tr(((minx + maxx) / 2, (miny + maxy) / 2))
+    pw_s = (maxx - minx) * 1000.0 / scale
+    ph_s = (maxy - miny) * 1000.0 / scale
+    r = min(max(pw_s, ph_s) / 2.0 + 8.0, (h - 34) / 2.0)
+    r = max(r, 26.0)
+    cx = min(max(cx, r + 8), w - r - 8)
+    cy = min(max(cy, r + 14), h - r - 14)
+    parts.append(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r:.2f}" fill="none" stroke="{MUTED}" stroke-width="0.35"/>')
+    # Low east and west sun bands on the south half of the path
+    parts.append(f'<path d="M{cx-r:.2f} {cy:.2f} A{r:.2f} {r:.2f} 0 0 0 {cx-r*0.5:.2f} {cy+r*0.866:.2f}" fill="none" stroke="{OCHRE}" stroke-width="3" opacity="0.35"/>')
+    parts.append(f'<path d="M{cx+r*0.5:.2f} {cy+r*0.866:.2f} A{r:.2f} {r:.2f} 0 0 0 {cx+r:.2f} {cy:.2f}" fill="none" stroke="{OCHRE}" stroke-width="3" opacity="0.35"/>')
+    parts.append(_text(cx - r - 1, cy + r * 0.55, "Low west sun", 2.9, OCHRE_TEXT, "end"))
+    parts.append(_text(cx + r + 1, cy + r * 0.55, "Low east sun", 2.9, OCHRE_TEXT, "start"))
+    parts.append(_text(cx, cy - r - 3, "Noon sun high all year", 3.0, OCHRE_TEXT, "middle"))
     return _finish(parts)
 
 
