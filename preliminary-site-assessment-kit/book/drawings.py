@@ -190,8 +190,9 @@ def page_4(data, w=178, h=140):
 
 
 def page_5(data, w=178, h=104):
-    parts = _svg_open(w, h, "Front to back section")
-    fall = data["values"]["plot_fall_m"]["show"]
+    parts = _svg_open(w, h, "Indicative ground section")
+    fall_item = data["values"]["plot_fall_m"]
+    fall = fall_item["show"] if fall_item.get("mark") != "assumed" else ""
     slope = 16.0 if fall else 0.0
     parts.append(f'<path d="M18 38 L160 {38 + slope:.1f}" stroke="{RED}" stroke-width="0.7" stroke-dasharray="3,2" fill="none"/>')
     if data["geometry"].get("house"):
@@ -243,11 +244,16 @@ def page_8(data, w=178, h=104):
     x1, y1 = tr((maxx + 4, maxy + 3))
     parts.append(f'<line x1="{x0:.2f}" y1="{y0:.2f}" x2="{x1:.2f}" y2="{y1:.2f}" stroke="{BLUE}" stroke-width="0.7" marker-end="url(#arrow)"/>')
     parts.append(f'<defs><marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5 z" fill="{BLUE}"/></marker></defs>')
-    raw = str(data["values"].get("wind_prevailing", {}).get("value") or "")
+    raw = str(data["values"].get("wind_prevailing", {}).get("value") or "").upper()
     words = {"N": "north", "S": "south", "E": "east", "W": "west", "NE": "north-east",
              "NW": "north-west", "SE": "south-east", "SW": "south-west"}
-    label = words.get(raw.upper(), raw) if raw else ""
-    parts.append(_text(6, h - 15, f"Main breeze: {label} (regional model)" if label else "Main breeze: not known", 3.0, BLUE))
+    opposite = {"N": "S", "S": "N", "E": "W", "W": "E", "NE": "SW",
+                "SW": "NE", "NW": "SE", "SE": "NW"}
+    label = words.get(raw, raw) if raw else ""
+    to_word = words.get(opposite.get(raw, ""), "")
+    caption = (f"From {label}, blowing {to_word} (regional model)" if label and to_word else
+               f"Main breeze: {label} (regional model)" if label else "Main breeze: not known")
+    parts.append(_text(6, h - 15, caption, 3.0, BLUE))
     return _finish(parts)
 
 

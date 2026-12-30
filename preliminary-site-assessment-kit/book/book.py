@@ -65,6 +65,15 @@ def direction(data, key):
     return DIR_WORDS.get(raw.upper(), raw) if raw else ""
 
 
+OPPOSITE_DIRS = {"N": "S", "NE": "SW", "E": "W", "SE": "NW",
+                 "S": "N", "SW": "NE", "W": "E", "NW": "SE"}
+
+
+def wind_travel_word(data):
+    raw = str(data["values"].get("wind_prevailing", {}).get("value") or "").upper()
+    return DIR_WORDS.get(OPPOSITE_DIRS.get(raw, ""), "")
+
+
 def source_by_id(data, source_id):
     for source in data["sources"]:
         if source.get("id") == source_id:
@@ -356,18 +365,26 @@ def pages(data):
     pages_out.append(page(data, 4, body))
 
     # Page 5
-    fall = value(data, "plot_fall_m")
-    fall_lead = (
-        f"Probably not quite. A coarse public map suggests the ground drops by {fall} from front to back. Nobody has measured it on site."
-        if fall else
-        "We have no height information for this plot. Measure levels at the four corners, the road edge and the middle."
-    )
+    fall_item = v["plot_fall_m"]
+    fall = value(data, "plot_fall_m") if fall_item.get("mark") != "assumed" else ""
+    flow_word = direction(data, "flow_direction")
+    if fall:
+        fall_lead = (f"Probably not quite. A public terrain map suggests the ground falls by {fall} across the plot"
+                     + (f", mostly toward the {flow_word}" if flow_word else "")
+                     + ". Nobody has measured it on site.")
+    elif flow_word:
+        fall_lead = (f"Ground levels are not measured. An indicative map suggests the ground falls mostly toward the "
+                     f"{flow_word}. Measure spot levels at the four corners before fixing the floor height.")
+    else:
+        fall_lead = "We have no height information for this plot. Measure levels at the four corners, the road edge and the middle."
     found_5 = []
     if fall:
-        found_5.append(bullet(f"The map suggests a drop of {fall} over the length of the plot.", v["plot_fall_m"]["mark"]))
+        found_5.append(bullet(f"The map suggests a drop of {fall} over the length of the plot.", fall_item["mark"]))
         if (v.get("plot_area_m2", {}).get("value") or 0) < 900:
             found_5.append(bullet("The map reads one height for every 30 m square. The whole plot is smaller than one square.",
-                                  v["plot_fall_m"]["mark"]))
+                                  fall_item["mark"]))
+    elif flow_word:
+        found_5.append(bullet("Indicative map only. No ground levels were measured on this plot.", "assumed"))
     else:
         found_5.append(bullet("Ground height: not known from the available data.", "not_known"))
     found_5.append(bullet("True spot levels on the plot.", "not_known"))
@@ -379,7 +396,7 @@ def pages(data):
             col_heading("What we found") + "<ul>" + "".join(found_5) + "</ul>",
             col_heading("What it means for the design")
             + '<ul><li>Do not fix the floor height yet.</li>'
-            '<li>Draw the house so that it could sit on one level or step once towards the back.</li>'
+            '<li>Draw the house so that it could sit on one level or step once toward the low side.</li>'
             '<li>Measure levels at the four corners, the road edge and the middle before drawing foundations.</li></ul>'
         )
         + source_line("Ground height: " + ground_source)
@@ -448,7 +465,10 @@ def pages(data):
     pages_out.append(page(data, 7, body))
 
     # Page 8
-    air_lead = (f"Mostly from the {wind_dir}. Air must get in low on one side and out on the other."
+    travel = wind_travel_word(data)
+    air_lead = (f"Mostly from the {wind_dir}, blowing toward the {travel}. Air must get in low on one side and out on the other."
+                if wind_dir and travel else
+                f"Mostly from the {wind_dir}. Air must get in low on one side and out on the other."
                 if wind_dir else
                 "The main wind direction is not known from the available data.")
     found_8 = []
